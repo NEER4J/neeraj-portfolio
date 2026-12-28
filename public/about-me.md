@@ -22,7 +22,7 @@ Founder and Lead Engineer. An AI workspace where agencies and freelancers pitch,
 
 ### [Govgrant.ca](https://govgrant.ca)
 
-Lead Engineer. AI grant matching for Canadian businesses, serving 2,000+ users, with 700+ open programs from 310 funders collected and re-checked at the source, plus accounts, subscriptions, billing, and administration. [Case study](https://www.itsneeraj.com/work/govgrant/).
+Lead Engineer. AI grant matching for Canadian businesses, serving 3,000+ users, with 700+ open programs from 310 funders collected and re-checked at the source, plus accounts, subscriptions, billing, and administration. [Case study](https://www.itsneeraj.com/work/govgrant/).
 
 ### [SpeedIQ](https://www.speediq.ai)
 

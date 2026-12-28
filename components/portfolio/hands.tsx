@@ -5,15 +5,14 @@ import { AsciiPainter, clamp } from "./ascii";
 import { music } from "./music";
 
 // The hands from Michelangelo's Creation of Adam, ending the page: drawn in dithered characters
-// (ascii.ts). On the way down the page they sweep in from both sides, touch once, and ease
-// apart. After that, the nearer the cursor is to the middle, the closer they reach; a press makes
+// (ascii.ts). Scrolling brings them in from both sides: they follow the page down and back
+// up, and touch at its very end, over the name. Once there, the nearer the cursor is to the middle, the closer they reach; a press makes
 // them touch, and the touch sends out a ring of light. Characters part around the cursor. It draws at 30 frames a second,
 // and only while it's on screen.
 
 const FRAME = 1000 / 30;
-/** The entrance, in ms: the sweep, and when they hold their touch. */
-const SWEEP = 1700;
-const TOUCH = [1200, 2500];
+/** The name behind them: a bold italic with a swept N and a curled j, turned into characters. */
+const NAME = "Neeraj";
 
 /** The cut-outs in public/hands, and where the reaching fingertip is in each. */
 const LEFT = { src: "/hands/left.webp", w: 697, h: 336, tipX: 690, tipY: 242 };
@@ -39,6 +38,9 @@ export function Hands() {
     let dark = false;
     let scale = 1; // page pixels to one pixel of a cut-out
     let tones: Tone[] = [];
+    let name: Tone | null = null;
+    let nameSize = 0; // its type size, in pixels
+    let asked = false;
 
     let near = 0; // how close the hands are: 0 apart, 1 touching
     let part = 0; // how far the characters part around the cursor, 0 to 1
@@ -47,7 +49,9 @@ export function Hands() {
     let touched = false;
     const at = { x: 0, y: 0 };
     let rings: number[] = []; // when each began
-    let entered = 0; // when the entrance began; 0 while it waits to be scrolled to
+    let scrolled = 0; // how much of the section has been scrolled in, 0 to 1, a touch behind the page so it glides
+    let mouseX = -1;
+    let mouseY = -1;
 
     const images = [LEFT, RIGHT].map((hand) => {
       const img = new Image();
@@ -58,10 +62,11 @@ export function Hands() {
 
     function dress() {
       const phone = canvas!.clientWidth < 600;
-      paint.cellW = phone ? 4 : 5;
-      paint.cellH = phone ? 6 : 7.5;
+      paint.cellW = phone ? 3 : 5; // finer on a phone, or the name can't be read
+      paint.cellH = phone ? 4.5 : 7.5;
       paint.dress(["--v2-faint", "--v2-muted", "--v2-fg", "--spark"]);
       ({ width, height } = paint);
+      letter();
       const theme = root.getAttribute("data-v2-theme");
       dark = theme ? theme === "dark" : night.matches;
       scale = Math.max(300, Math.min(900, width * 0.48)) / LEFT.w;
@@ -81,8 +86,37 @@ export function Hands() {
         : [];
     }
 
+    /** The name set across the foot of the picture, two samples a cell each way. */
+    function letter() {
+      const sheet = document.createElement("canvas");
+      sheet.width = Math.max(1, Math.round((width * 2) / paint.cellW));
+      sheet.height = Math.max(1, Math.round((height * 2) / paint.cellH));
+      const pen = sheet.getContext("2d", { willReadFrequently: true })!;
+      const face = (size: number) => `italic 800 ${size}px ${getComputedStyle(canvas!).getPropertyValue("--v2-display")}`;
+      if (!asked) {
+        // Nothing else on the page uses it, so it isn't there until it's asked for.
+        asked = true;
+        void document.fonts.load(face(100), NAME).then(redress, () => {});
+      }
+      pen.font = face(100);
+      nameSize = Math.min(height * 0.52, ((width * (width < 600 ? 0.9 : 0.76)) / pen.measureText(NAME).width) * 100);
+      pen.scale(2 / paint.cellW, 2 / paint.cellH);
+      pen.font = face(nameSize);
+      pen.textAlign = "center";
+      pen.fillText(NAME, width / 2, height - nameSize * 0.2); // the j's curl just meets the page's end
+      name = { data: pen.getImageData(0, 0, sheet.width, sheet.height).data, w: sheet.width, h: sheet.height };
+    }
+
+    function nameAt(x: number, y: number) {
+      if (!name) return 0;
+      const tx = Math.floor((x / width) * name.w);
+      const ty = Math.floor((y / height) * name.h);
+      if (tx < 0 || ty < 0 || tx >= name.w || ty >= name.h) return 0;
+      return name.data[(ty * name.w + tx) * 4 + 3] / 255;
+    }
+
     /** Ink for one hand at a point of its cut-out, 0 to 1. The arm dissolves towards its cut end. */
-    function ink(i: number, x: number, y: number) {
+    function inkOf(i: number, x: number, y: number) {
       const hand = i ? RIGHT : LEFT;
       const tone = tones[i];
       const tx = Math.floor((x / hand.w) * tone.w);
@@ -99,15 +133,18 @@ export function Hands() {
 
     function draw(now: number) {
       paint.clear();
-      if (!tones.length || !entered) return;
-      const sweep = still.matches ? 1 : 1 - (1 - clamp((now - entered) / SWEEP)) ** 4; // fast, then a long glide
+      if (!tones.length) return;
+      const sweep = Math.sin((clamp((scrolled + 0.2) / 0.7) * Math.PI) / 2); // on their way before they show, in place halfway
       const off = (1 - sweep) * width * 0.62;
       const drop = (1 - sweep) * 70;
+      // The name rises into place behind them, a little later.
+      const risen = Math.sin((clamp((scrolled - 0.45) / 0.5) * Math.PI) / 2);
+      const sunk = (1 - risen) * nameSize * 0.55;
       const { cols, rows, cellW, cellH } = paint;
       const beat = music.playing ? music.level : 0;
       const gap = LEFT.w * scale * (0.012 + 0.2 * (1 - near));
       const midX = width / 2;
-      const midY = height * 0.47;
+      const midY = height * 0.4;
       // They lean a little, each its own way, after the cursor's height.
       const lean = part * (at.y / height - 0.5) * 16;
       const spark = clamp((near - 0.72) / 0.28) * (0.75 + 0.25 * Math.sin(now / 47)) + 0.5 * beat * near;
@@ -142,11 +179,17 @@ export function Hands() {
           }
           const hand =
             x < midX
-              ? ink(0, LEFT.tipX + (x - midX + gap / 2 + off) / scale, LEFT.tipY + (y - midY - lean + drop) / scale)
-              : ink(1, RIGHT.tipX + (x - midX - gap / 2 - off) / scale, RIGHT.tipY + (y - midY + lean - drop) / scale);
+              ? inkOf(0, LEFT.tipX + (x - midX + gap / 2 + off) / scale, LEFT.tipY + (y - midY - lean + drop) / scale)
+              : inkOf(1, RIGHT.tipX + (x - midX - gap / 2 - off) / scale, RIGHT.tipY + (y - midY + lean - drop) / scale);
           // On the way in they gather out of loose dots.
-          const value = clamp(hand * (0.25 + 0.75 * sweep) * (1 + 0.3 * beat) + glow);
-          paint.put(col, row, value, glow > 0.16 && glow > hand * 0.5 ? 3 : value > 0.5 ? 2 : value > 0.17 ? 1 : 0);
+          const front = hand * (0.25 + 0.75 * sweep) * (1 + 0.3 * beat);
+          // The name stays behind: fainter, and only where no hand is. A slow swell passes through it.
+          const letters = front < 0.05 && risen > 0.02 ? nameAt(x, y - sunk) : 0;
+          const swell = still.matches ? 0 : 0.1 * Math.sin(x * 0.012 - now / 900 + y * 0.02);
+          const back = letters * risen * (0.5 + swell);
+          const value = clamp(Math.max(front, back) + glow * (letters > 0.5 ? 1.25 : 1));
+          const ink = glow > 0.16 && glow > hand * 0.5 ? 3 : back > front ? 0 : value > 0.5 ? 2 : value > 0.17 ? 1 : 0;
+          paint.put(col, row, value, ink);
         }
       paint.show();
     }
@@ -154,18 +197,22 @@ export function Hands() {
     let raf = 0;
     let last = 0;
     let onScreen = false;
+    let calm = false; // nothing is moving but the shimmer: half the frames will do
     function frame(now: number) {
       raf = 0;
       if (!onScreen || document.hidden) return;
-      if (now - last >= FRAME - 2) {
+      if (now - last >= (calm ? FRAME * 2 : FRAME) - 2) {
         const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
-        const breath = still.matches ? 0.15 : 0.15 + 0.09 * Math.sin(now / 1500);
-        const reach = over ? clamp(1.04 - Math.abs(at.x - width / 2) / (width * 0.4)) : breath;
-        const age = now - entered;
-        const hold = now < holdUntil || (!still.matches && entered > 0 && age > TOUCH[0] && age < TOUCH[1]);
-        const want = hold ? 1 : age < TOUCH[0] ? 0 : Math.max(breath, reach);
-        near += (want - near) * Math.min(1, dt * (hold ? 7 : 3));
+        const box = canvas!.getBoundingClientRect();
+        const goal = still.matches ? 1 : clamp((window.innerHeight - box.top) / Math.max(1, box.height));
+        scrolled += (goal - scrolled) * (still.matches ? 1 : Math.min(1, dt * 11));
+        // The last stretch of the page closes the gap; there, the cursor can draw them apart and together again.
+        const close = still.matches ? 0.15 : clamp((scrolled - 0.8) / 0.18) ** 2;
+        const reach = over ? clamp(1.04 - Math.abs(at.x - width / 2) / (width * 0.4)) : 1;
+        const hold = now < holdUntil;
+        const want = hold ? 1 : close * reach;
+        near += (want - near) * Math.min(1, dt * (hold ? 7 : over ? 3.5 : 12));
         part += ((over ? 1 : 0) - part) * Math.min(1, dt * 8);
         // The moment they meet; they have to come apart before it can happen again.
         if (near > 0.96 && !touched) {
@@ -173,10 +220,11 @@ export function Hands() {
           rings = [...rings.slice(-2), now];
         } else if (near < 0.8) touched = false;
         rings = rings.filter((born) => now - born < 1700);
+        calm = !over && !rings.length && !hold && Math.abs(goal - scrolled) < 0.002 && Math.abs(want - near) < 0.005;
         draw(now);
       }
       // With reduced motion it only moves in answer to someone.
-      if (!still.matches || over || rings.length || now < holdUntil || part > 0.02 || near > 0.17) wake();
+      if (!still.matches || over || rings.length || now < holdUntil || part > 0.02 || near > 0.17 || Math.abs(near - 0.15) > 0.01) wake();
     }
     function wake() {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -188,6 +236,11 @@ export function Hands() {
     }
 
     const move = (e: PointerEvent) => {
+      // Scrolling under a resting mouse sends moves too; only a real one counts.
+      const rests = e.clientX === mouseX && e.clientY === mouseY;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (rests || (!over && e.pointerType === "mouse" && !e.movementX && !e.movementY)) return;
       const box = canvas.getBoundingClientRect();
       at.x = e.clientX - box.left;
       at.y = e.clientY - box.top;
@@ -207,20 +260,10 @@ export function Hands() {
       if (e.pointerType !== "mouse") leave();
     };
 
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        onScreen = entry.isIntersecting;
-        if (!onScreen) {
-          // Gone: the next time down it plays again.
-          entered = 0;
-          near = 0;
-          touched = false;
-          rings = [];
-        } else if (!entered && (entry.intersectionRatio > 0.38 || still.matches)) entered = performance.now();
-        wake();
-      },
-      { threshold: [0, 0.2, 0.4, 0.6] },
-    );
+    const seen = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      wake();
+    });
     const sized = new ResizeObserver(redress);
     const themed = new MutationObserver(redress);
     seen.observe(canvas);
@@ -259,7 +302,7 @@ export function Hands() {
       <canvas
         ref={ref}
         role="img"
-        aria-label="The two reaching hands from Michelangelo's Creation of Adam, drawn in dithered text characters"
+        aria-label="The two reaching hands from Michelangelo's Creation of Adam, drawn in dithered text characters over the name Neeraj"
         className="hands"
       />
     </section>

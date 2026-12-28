@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Sans, Instrument_Serif, Press_Start_2P } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Sans, Instrument_Serif, Playfair_Display, Press_Start_2P } from "next/font/google";
 import "./globals.css";
 import { CursorTrail } from "@/components/portfolio/cursor-trail";
 import { ThemeScript } from "@/components/theme-script";
@@ -21,6 +21,14 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   subsets: ["latin"],
+});
+// Only for the name behind the hands (hands.tsx), which asks for it when it draws.
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  weight: "800",
+  style: "italic",
+  subsets: ["latin"],
+  preload: false,
 });
 // Retro pixel font for the pixel pet's speech bubbles + particles.
 const pressStart = Press_Start_2P({
@@ -149,7 +157,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSans.variable} ${instrumentSerif.variable} ${pressStart.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSans.variable} ${instrumentSerif.variable} ${playfair.variable} ${pressStart.variable} h-full antialiased`}
     >
       <head>
         <ThemeScript />

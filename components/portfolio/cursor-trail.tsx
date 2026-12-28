@@ -64,7 +64,7 @@ export function CursorTrail() {
     }
 
     const move = (e: PointerEvent) => {
-      const quiet = still.matches || e.pointerType !== "mouse" || (e.target as Element).closest?.(".hands, .ascii-button, #pet");
+      const quiet = still.matches || e.pointerType !== "mouse" || (e.target as Element).closest?.(".hands, .skyline, .ascii-button, #pet");
       if (quiet) {
         from = null;
         return;

@@ -360,6 +360,7 @@ body {
 
   --v2-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --v2-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --v2-display: var(--font-playfair), Georgia, serif;
   --v2-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   background: var(--v2-bg);
@@ -968,7 +969,7 @@ html.preload .v2-fade {
   --spark: #e2551b;
   display: block;
   width: 100%;
-  height: clamp(360px, 46vw, 780px);
+  height: clamp(380px, 55vw, 920px);
   font-family: var(--v2-mono);
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
@@ -1046,3 +1047,18 @@ html.preload .v2-fade {
   color: var(--v2-muted);
   pointer-events: none;
 }
+
+/* The year on GitHub as a skyline (activity.tsx). Its height follows its width. */
+.skyline {
+  --c-ember: #e2551b;
+  display: block;
+  width: 100%;
+  height: 252px;
+  font-family: var(--v2-mono);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-v2-theme]) .skyline { --c-ember: #ff7d42; }
+}
+[data-v2-theme="dark"] .skyline { --c-ember: #ff7d42; }

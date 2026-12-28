@@ -99,10 +99,10 @@ export class AsciiPainter {
     const glyph = this.glyphs[ink * RAMP.length + level];
     const left = Math.round(col * this.cellW * this.ratio);
     const top = Math.round(row * this.cellH * this.ratio);
-    if (left + glyphW > picture.width) return;
+    const wide = Math.min(glyphW, picture.width - left); // the last column may be cut by the edge
     for (let y = 0; y < glyphH && top + y < picture.height; y++) {
       const line = (top + y) * picture.width + left;
-      for (let x = 0; x < glyphW; x++) {
+      for (let x = 0; x < wide; x++) {
         const dot = glyph[y * glyphW + x];
         if (dot) pixels[line + x] = dot;
       }

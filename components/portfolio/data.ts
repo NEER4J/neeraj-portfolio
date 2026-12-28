@@ -31,7 +31,7 @@ export const INTRO = {
 
 export const METRICS = [
   { value: "5 years", label: "building products" },
-  { value: "2,000+", label: "users served" },
+  { value: "3,000+", label: "users served" },
   { value: "100k+", label: "messages delivered" },
   { value: "40%", label: "support workload reduced" },
 ];
@@ -155,7 +155,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     year: "2025-2026",
     url: LINKS.govgrant,
     image: "/projects/govgrant-2026-12.webp",
-    metric: "2,000+ users and 700+ open programs",
+    metric: "3,000+ users and 700+ open programs",
     summary:
       "A Canadian funding platform that reads a business's profile once, then ranks every grant, tax credit and loan it may qualify for, with an expert a click away.",
     seo: {
@@ -167,7 +167,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { value: "700+", label: "verified programs open now" },
       { value: "310", label: "funders tracked, from federal to municipal" },
       { value: "13", label: "provinces and territories covered" },
-      { value: "2,000+", label: "users" },
+      { value: "3,000+", label: "users" },
     ],
     problem:
       "Canadian funding is spread across federal departments, thirteen provinces and territories, and dozens of regional agencies. Each program has its own rules, language and deadline, and many listings elsewhere are already closed. Most owners never find what they qualify for, and the ones who do lose weeks to paperwork.",
@@ -191,7 +191,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Subscriptions with a trial, consultation booking and administration",
     ],
     outcomes: [
-      "More than 2,000 users across Canada",
+      "More than 3,000 users across Canada",
       "Over 700 open programs from 310 funders in one searchable place",
       "AI recommendations that lead into a paid product and human advice",
     ],
