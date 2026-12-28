@@ -22,7 +22,7 @@ const instrumentSerif = Instrument_Serif({
   style: ["normal", "italic"],
   subsets: ["latin"],
 });
-// Only for the name behind the hands (hands.tsx), which asks for it when it draws.
+// Only for the name in the footer.
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   weight: "800",

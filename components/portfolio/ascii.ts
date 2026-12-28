@@ -46,6 +46,7 @@ export class AsciiPainter {
     public cellW = 5,
     public cellH = 7.5,
     private sharpness = 2, // the most device pixels to draw for one page pixel
+    private least = 1, // and the fewest: 2 keeps very small characters readable on an ordinary screen
   ) {}
 
   /** Measures the canvas and draws the glyphs again: call it after a resize, a theme change or a new cell size.
@@ -53,7 +54,7 @@ export class AsciiPainter {
   dress(inks: string[]) {
     const { canvas, cellW, cellH } = this;
     const box = canvas.getBoundingClientRect();
-    const ratio = (this.ratio = Math.min(window.devicePixelRatio || 1, this.sharpness));
+    const ratio = (this.ratio = Math.max(this.least, Math.min(window.devicePixelRatio || 1, this.sharpness)));
     this.width = box.width;
     this.height = box.height;
     this.cols = Math.ceil(box.width / cellW);

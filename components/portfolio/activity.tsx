@@ -16,9 +16,7 @@ const dateIn = (options: Intl.DateTimeFormatOptions) => {
   return (date: string) => format.format(new Date(date));
 };
 const dayMonth = dateIn({ day: "numeric", month: "long" });
-const shortDay = dateIn({ day: "numeric", month: "short" });
 const month = dateIn({ month: "short" });
-const weekday = dateIn({ weekday: "long" });
 
 const count = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "contribution" : "contributions"}`;
 
@@ -35,29 +33,6 @@ function toWeeks(days: ContribDay[]): Week[] {
   return weeks.map((w) => ({ ...w, height: Math.sqrt(w.total / top) }));
 }
 
-function toStats(days: ContribDay[]) {
-  let longest = 0;
-  let run = 0;
-  for (const d of days) {
-    run = d.count ? run + 1 : 0;
-    longest = Math.max(longest, run);
-  }
-  // Today isn't over: an empty one doesn't end the streak.
-  let current = 0;
-  for (let i = days.length - (days[days.length - 1].count ? 1 : 2); i >= 0 && days[i].count; i--) current++;
-  const best = days.reduce((a, d) => (d.count > a.count ? d : a));
-  const byWeekday = new Map<string, number>();
-  for (const d of days) byWeekday.set(weekday(d.date), (byWeekday.get(weekday(d.date)) ?? 0) + d.count);
-  const busiest = [...byWeekday].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-  const inDays = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
-  return [
-    { label: "current streak", value: inDays(current) },
-    { label: "longest streak", value: inDays(longest) },
-    { label: `best day, ${shortDay(best.date)}`, value: best.count.toLocaleString("en-US") },
-    { label: "busiest weekday", value: busiest },
-  ];
-}
-
 /** The last year on GitHub as a skyline: a tower of dithered characters for each week, over its seven days. `initial` is
  *  what the build saw; the browser fetches today's on arrival, and again when someone comes back to the tab later. */
 export function Activity({ user, initial }: { user: string; initial: ContribDay[] }) {
@@ -68,7 +43,6 @@ export function Activity({ user, initial }: { user: string; initial: ContribDay[
   const redraw = useRef<() => void>(() => {});
 
   const weeks = useMemo(() => (days.length ? toWeeks(days) : []), [days]);
-  const stats = useMemo(() => (days.length ? toStats(days) : []), [days]);
   const total = days.reduce((sum, d) => sum + d.count, 0);
   const shown = days.length > 0;
 
@@ -232,7 +206,9 @@ export function Activity({ user, initial }: { user: string; initial: ContribDay[
     const seen = new IntersectionObserver(
       ([entry]) => {
         onScreen = entry.isIntersecting;
-        if (!began && entry.intersectionRatio > 0.45) began = performance.now();
+        // Nearly half in view, or passed already by someone who jumped to the end.
+        const passed = onScreen && entry.boundingClientRect.top < 0;
+        if (!began && (entry.intersectionRatio > 0.45 || passed)) began = performance.now();
         wake();
       },
       { threshold: [0, 0.5] },
@@ -296,15 +272,6 @@ export function Activity({ user, initial }: { user: string; initial: ContribDay[
           </span>
         ))}
       </div>
-
-      <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col">
-            <dt className="order-2 mt-1.5 text-[13px] text-[var(--v2-muted)]">{stat.label}</dt>
-            <dd className="text-[20px] leading-none tracking-[-0.02em] tabular-nums text-[var(--v2-fg)]">{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
     </section>
   );
 }

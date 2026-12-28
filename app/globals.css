@@ -969,7 +969,8 @@ html.preload .v2-fade {
   --spark: #e2551b;
   display: block;
   width: 100%;
-  height: clamp(380px, 55vw, 920px);
+  /* The hands' own height (their width is in hands.tsx, dress), and a little air. */
+  height: calc(clamp(300px, 48vw, 900px) * 0.693 + 62px);
   font-family: var(--v2-mono);
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
@@ -1062,3 +1063,17 @@ html.preload .v2-fade {
   :root:not([data-v2-theme]) .skyline { --c-ember: #ff7d42; }
 }
 [data-v2-theme="dark"] .skyline { --c-ember: #ff7d42; }
+
+/* The signature in the footer (ascii-name.tsx). */
+.ascii-name {
+  --c-ember: #e2551b;
+  display: block;
+  width: 132px;
+  height: 57px;
+  margin: -8px 0;
+  font-family: var(--v2-mono);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-v2-theme]) .ascii-name { --c-ember: #ff7d42; }
+}
+[data-v2-theme="dark"] .ascii-name { --c-ember: #ff7d42; }

@@ -3,6 +3,7 @@ import { ThemeToggle } from "@/components/portfolio/theme-toggle";
 import { LocalTime } from "@/components/portfolio/local-time";
 import { WorkSlider } from "@/components/portfolio/work-slider";
 import { Activity } from "@/components/portfolio/activity";
+import { AsciiName } from "@/components/portfolio/ascii-name";
 import { Hands } from "@/components/portfolio/hands";
 import { MusicPlayer } from "@/components/portfolio/music-player";
 import { Pet } from "@/components/portfolio/pet";
@@ -271,9 +272,10 @@ export default async function HomePage() {
       <Activity user="NEER4J" initial={contributions} />
 
       {/* Footer ------------------------------------------------------ */}
-      <footer className="v2-fade mt-24 flex items-center justify-between border-t border-[var(--v2-line)] pt-6 text-[12px] text-[var(--v2-muted)]">
+      <footer className="v2-fade mt-8 grid grid-cols-[1fr_auto_1fr] items-center border-t border-[var(--v2-line)] pt-6 text-[12px] text-[var(--v2-muted)]">
         <LocalTime />
-        <span>{FOOTER_NOTE}</span>
+        <AsciiName />
+        <span className="text-right">{FOOTER_NOTE}</span>
       </footer>
       </div>
 
