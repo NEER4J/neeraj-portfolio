@@ -7,6 +7,7 @@ import type { Swiper as SwiperClass } from "swiper";
 import { FreeMode, Mousewheel, Keyboard } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/free-mode";
+import { AsciiButton } from "./ascii-button";
 import { type Work, SELECTED_WORK } from "./data";
 
 // Left inset of the centered content column, so the first slide lines up with
@@ -119,11 +120,13 @@ function WorkCard({ work, priority }: { work: Work; priority?: boolean }) {
             {work.blurb}
           </p>
         </div>
-        {work.href?.startsWith("/work/") && (
-          <span className="mt-auto w-fit pt-3">
-            <span className="inline-flex items-center gap-1.5 border border-[var(--v2-line-strong)] px-2.5 py-1.5 text-[13px] text-[var(--v2-fg)] transition-colors group-hover:border-[var(--v2-fg-soft)]">
-              Read case study <span aria-hidden>→</span>
-            </span>
+        {work.href && (
+          <span className="mt-auto block pt-5">
+            {work.href.startsWith("/work/") ? (
+              <AsciiButton label="Read case study" arrow="→" />
+            ) : (
+              <AsciiButton label="Visit site" arrow="↗" />
+            )}
           </span>
         )}
       </div>

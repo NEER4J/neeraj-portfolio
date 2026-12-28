@@ -68,7 +68,7 @@ export const PROJECTS: Project[] = [
       color: "#312e81",
       pattern: "lines",
       tag: "AI docs · agencies",
-      image: "/projects/docsiv.png",
+      image: "/projects/docsiv-2026-12.webp",
     },
   },
   {
@@ -84,7 +84,7 @@ export const PROJECTS: Project[] = [
       color: "#1e3a8a",
       pattern: "dots",
       tag: "RAG · Canada",
-      image: "/projects/govgrant.png",
+      image: "/projects/govgrant-2026-12.webp",
     },
   },
   {
@@ -109,7 +109,7 @@ export const PROJECTS: Project[] = [
       color: "#4c1d95",
       pattern: "dots",
       tag: "AI automation",
-      image: "/projects/apstic.png",
+      image: "/projects/apstic-2026-12.webp",
     },
   },
   {

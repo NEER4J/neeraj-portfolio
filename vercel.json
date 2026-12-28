@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/work/habiv", "destination": "/", "permanent": true },
+    { "source": "/work/habiv/", "destination": "/", "permanent": true }
+  ]
+}

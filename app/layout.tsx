@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Sans, Instrument_Serif, Press_Start_2P } from "next/font/google";
 import "./globals.css";
+import { CursorTrail } from "@/components/portfolio/cursor-trail";
 import { ThemeScript } from "@/components/theme-script";
 import { CASE_STUDIES, CONTACT } from "@/components/portfolio/data";
 
@@ -64,7 +65,6 @@ export const metadata: Metadata = {
     "OpenAI",
     "Docsiv",
     "Govgrant.ca",
-    "Habiv",
     "SpeedIQ",
     "Virtual Xcellence",
   ],
@@ -124,7 +124,6 @@ function PersonJsonLd() {
     ...CONTACT.filter((item) => !item.href.startsWith("mailto:")).map((item) => item.href),
     "https://docsiv.com",
     "https://govgrant.ca",
-    "https://habiv.com",
     "https://apstic.com",
   ];
 
@@ -225,7 +224,10 @@ export default function RootLayout({
         <PersonJsonLd />
         <WebsiteJsonLd />
       </head>
-      <body className="v2-scope min-h-dvh">{children}</body>
+      <body className="v2-scope min-h-dvh">
+        <CursorTrail />
+        {children}
+      </body>
     </html>
   );
 }

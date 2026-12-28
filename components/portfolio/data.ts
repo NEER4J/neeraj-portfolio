@@ -6,8 +6,7 @@ export const LINKS = {
   x: "https://x.com/NEER4J__",
   docsiv: "https://docsiv.com",
   govgrant: "https://govgrant.ca",
-  habiv: "https://habiv.com",
-  speediq: "https://app.speediq.ai/",
+  speediq: "https://www.speediq.ai/",
   resume: "/Neeraj_Sharma_Full_Stack_Engineering_Resume.pdf",
 };
 
@@ -21,9 +20,10 @@ export const PROFILE = {
 
 export const INTRO = {
   name: PROFILE.name,
-  role: "a full-stack engineer and hands-on technical lead",
+  role: "a founder, product builder and full-stack engineer",
   before:
-    "For 5+ years, I've designed, built, and shipped AI-enabled SaaS across frontend, backend, data, and integrations. I stay close to the code while setting technical direction and helping teams deliver.",
+    "For over five years, I've been building software at the intersection of engineering, design and AI.",
+  after: "I like building thoughtful products that make complex things simple.",
 };
 
 export const METRICS = [
@@ -42,10 +42,14 @@ export type CaseStudy = {
   image: string;
   metric: string;
   summary: string;
+  /** Short facts under the picture. Only what the product shows publicly. */
+  facts?: { value: string; label: string }[];
   problem: string;
   research: string[];
   role: string;
   decisions: string[];
+  /** The hard parts, each told on its own. */
+  deepDives?: { title: string; text: string }[];
   shipped: string[];
   outcomes: string[];
   nextMetrics: string[];
@@ -57,205 +61,195 @@ export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "docsiv",
     name: "Docsiv",
-    label: "AI SaaS · technical founder",
-    year: "2024-2026",
+    label: "AI SaaS · founder and lead engineer",
+    year: "2026",
     url: LINKS.docsiv,
-    image: "/projects/docsiv.png?v=3",
-    metric: "Live and onboarding early agencies",
+    image: "/projects/docsiv-2026-12.webp",
+    metric: "1,000+ users, live since October 2026",
     summary:
-      "A multi-tenant AI document workspace for agencies, built across editors, brand kits, client portals, collaboration, analytics, signing, and billing.",
+      "An AI workspace where agencies and freelancers pitch, propose, send, get signed, onboard clients and deliver the work. Seventeen editors, one AI that works inside all of them, and a branded portal for every client.",
+    facts: [
+      { value: "1,000+", label: "users, internationally" },
+      { value: "17", label: "editors, from proposals to PSD and DXF files" },
+      { value: "600+", label: "templates, searchable by meaning and look" },
+      { value: "42", label: "connected apps the AI can work with" },
+    ],
     problem:
-      "Agencies were producing proposals, reports, contracts, decks, and spreadsheets across disconnected tools. The work was repeatedly copied, reformatted, emailed, and tracked by hand, creating an inconsistent client experience.",
+      "A small agency writes the proposal in one app, builds the deck in another, sends the contract through a signing tool, makes the invoice in a spreadsheet and shares files from a drive. Each step loses the brand, the context and any idea of what the client did with it. The first version of Docsiv, earlier in 2026, covered proposals and reports. In October I rebuilt it from scratch around the whole path, from first pitch to finished work.",
     research: [
-      "The workspace needed to support several document types while keeping shared capabilities such as brand context, access, history, and exports consistent.",
-      "Agency workspaces and external client portals required clear tenant and permission boundaries, including branded delivery on custom domains.",
-      "Collaboration, analytics, signing, and billing had to connect to document creation as part of the same production workflow.",
+      "Clients send real files: Word, Excel, PowerPoint, Photoshop, Illustrator, InDesign, PDF and CAD. Opening them properly needs desktop-class engines, not a rich-text box.",
+      "An AI that only writes text into a chat leaves the person to do the layout. It has to operate the editor, see the result and fix it.",
+      "The people reading and signing are clients without accounts, so sending, approval, signing and the portal need their own access rules, separate from the team's workspace.",
     ],
     role:
-      "As technical founder, I designed and built the full-stack workspace and own its technical direction. I shipped AI-assisted editors, team and client workspaces, brand application, collaboration, document analytics, signing, and credit billing. Docsiv is live, and I continue to improve it using feedback from early agencies.",
+      "I'm the founder and the engineer. I design and build all of it: the editors' runtime, the AI, the data model and access rules, billing, the client portal, the public site and the release pipeline. I also decide what gets removed. Video, audio and motion editors were built, then cut because they were too heavy in a browser and off the point for agencies.",
     decisions: [
-      "Built around agency workspaces, with tenant-aware access and client portals for external delivery.",
-      "Used reusable document and brand primitives to support proposals, reports, contracts, decks, sheets, forms, and whiteboards.",
-      "Integrated real-time collaboration, comments, and version history so teams can review work in the same workspace.",
-      "Connected AI usage to credits and subscription billing, alongside analytics and e-signature workflows.",
+      "Two families of editor behind one contract. Web-native editors handle proposals, reports, decks, forms and invoices; open-source Rust engines, patched and compiled to WebAssembly, handle Office, Photoshop, Illustrator, InDesign and PDF files. Files, autosave, comments and the AI treat both the same way.",
+      "The AI gets tools, not a text box. It runs an editor's own commands, takes screenshots to check its work, and saves a checkpoint before each reply's first change, so a person can undo it.",
+      "Leave visible gaps instead of inventing. When a client name, a price or a date isn't known, the document says [Add: launch date] and the reply says so.",
+      "Workspaces own the plan, the credits and the files. Access is enforced in Postgres with row-level security, not only in the interface.",
+      "Docsiv is also an MCP server, with OAuth, so people can find, make and send their work from Claude, ChatGPT or Cursor.",
+    ],
+    deepDives: [
+      {
+        title: "Desktop editors in a browser tab",
+        text: "The engines are 4 to 19 MB compressed, and the wait lands right after someone signs up. I moved them to a CDN with an edge near the visitor, split the downloads into pieces that resume after a dropped connection, and start fetching while the person is still signing up. Measured from Mumbai, one engine went from 0.09 MB/s to 2.4 MB/s. Editors then stay open in the background as people move around the app.",
+      },
+      {
+        title: "An AI that carries long jobs through",
+        text: "A single request can take dozens of steps across an editor. Each step is saved, so a lost connection picks up where it was instead of starting, and charging, again. Prompts are ordered so the provider's cache covers most of every step, older editor output is shortened, and long PDFs and workbooks of up to 100,000 rows are searched and calculated with tools rather than pasted into the prompt.",
+      },
+      {
+        title: "Working on the same file at once",
+        text: "Every file has its own private live room. Pages merge with Yjs over Supabase Realtime, with cursors and selections shown as presence. When someone loses access, the room's address changes and they drop out of it, so removing a person takes effect while the file is open.",
+      },
+      {
+        title: "From sent to signed",
+        text: "Each recipient gets their own link, and the sender sees who opened it and how long they spent on each page. Clients accept, ask for changes or sign without an account. When everyone has signed, all sides get the signed PDF and a certificate of completion, and accepting can open the client's portal with an onboarding form and a first task.",
+      },
+      {
+        title: "Making it work on a phone",
+        text: "Document editors are usually built for a desktop and left there. In December 2026 I reworked the whole app for phones, with tools under the thumb, sheets that pull up from the bottom, and the same care for signing, approving and the client portal.",
+      },
     ],
     shipped: [
-      "AI-assisted proposals, reports, contracts, decks, sheets, forms, and whiteboards",
-      "Brand kits, client portals, custom-domain support, and granular access",
-      "Document analytics, collaboration, version history, signing, and billing",
-      "A production workspace now used to onboard and learn from early agencies",
+      "Editors for proposals, reports, presentations, documents, spreadsheets, designs, vectors, photos, PDFs, forms, invoices, whiteboards and notes",
+      "Docsiv AI in every editor, with web research, brand extraction, memory and 42 connected apps",
+      "Tracked links, approvals, e-signatures and branded client portals on custom domains",
+      "Brand kits, comments, live co-editing, version history, plans and credit billing",
     ],
     outcomes: [
-      "Shipped a live, multi-tenant platform spanning document creation through client delivery",
-      "Launched branded portals and collaboration workflows alongside AI-assisted editing",
-      "Built a common workspace foundation that supports several document formats and billing plans",
+      "Rebuilt the product and took it live on 29 October 2026; it now has more than 1,000 users",
+      "Shipping to production every week, with a public changelog",
+      "One set of files, access, sharing and AI that a new editor can plug into",
     ],
     nextMetrics: [
-      "Editor load time and save reliability across document types",
-      "AI generation latency and output quality by workflow",
-      "Workspace access-control and tenant-isolation checks",
-      "Client-portal availability and share-to-sign completion",
+      "How quickly a new person gets from sign-up to a document worth sending",
+      "Time until an editor is ready, by region and connection",
+      "AI cost and quality for each kind of document",
+      "How many sent documents are read, accepted and signed",
     ],
     learning:
-      "Shared platform primitives make it possible to add document-specific editing without rebuilding identity, brand context, collaboration, and delivery for every format.",
+      "Making a document is the easy part to demo and the smaller part of the value. The harder and more useful work is everything around it: opening the file a client really sent, leaving honest gaps, getting it read and signed, and still working when the connection drops.",
     demonstrates: [
-      "Full-stack ownership",
-      "Multi-tenant SaaS architecture",
-      "AI, collaboration, and billing integrations",
-      "Technical leadership from build to launch",
+      "Owning a product from idea to production",
+      "AI agents that operate real software",
+      "WebAssembly, real-time and document engineering",
+      "Multi-tenant access, billing and signing",
     ],
   },
   {
     slug: "govgrant",
     name: "Govgrant.ca",
-    label: "Production RAG platform · lead engineer",
+    label: "AI grant matching · lead engineer",
     year: "2025-2026",
     url: LINKS.govgrant,
-    image: "/projects/govgrant.png?v=2",
-    metric: "2,000+ users and 300+ grants refreshed daily",
+    image: "/projects/govgrant-2026-12.webp",
+    metric: "2,000+ users and 700+ open programs",
     summary:
-      "A Canadian grant-discovery platform that matches businesses with relevant funding programs using RAG-based recommendations.",
+      "A Canadian funding platform that reads a business's profile once, then ranks every grant, tax credit and loan it may qualify for, with an expert a click away.",
+    facts: [
+      { value: "700+", label: "verified programs open now" },
+      { value: "310", label: "funders tracked, from federal to municipal" },
+      { value: "13", label: "provinces and territories covered" },
+      { value: "2,000+", label: "users" },
+    ],
     problem:
-      "Canadian businesses had to search fragmented government sources, interpret eligibility criteria, and repeatedly check whether programs were still open. The product needed to make discovery faster without presenting stale or irrelevant opportunities.",
+      "Canadian funding is spread across federal departments, thirteen provinces and territories, and dozens of regional agencies. Each program has its own rules, language and deadline, and many listings elsewhere are already closed. Most owners never find what they qualify for, and the ones who do lose weeks to paperwork.",
     research: [
-      "Matching quality depended on combining business context with current grant data and useful eligibility information.",
-      "The ingestion process had to refresh hundreds of grants daily while retaining enough structure for retrieval and administration.",
-      "The AI workflow ran inside a subscription product, so authentication, billing, admin controls, and recommendation delivery had to work together.",
+      "A match is only as good as the program record behind it. Eligibility, amounts, regions and deadlines had to become structured fields, not paragraphs.",
+      "Programs open, change and close without notice, so freshness had to be part of the system and not a yearly clean-up.",
+      "A score on its own isn't trusted. People need to see why a program fits and what they still have to check.",
     ],
     role:
-      "As Lead Engineer, I built the grant-matching experience and core SaaS platform, including RAG recommendations, the automated grant pipeline, authentication, subscriptions, billing, and administration.",
+      "As lead engineer at Virtual Xcellence, I built the matching and the platform around it: retrieval and ranking, the pipeline that collects and re-checks programs, accounts, subscriptions, billing and the admin tools the team works in.",
     decisions: [
-      "Grounded RAG recommendations in structured grant information and current source content.",
-      "Automated grant ingestion and refreshes rather than relying on a manually maintained catalogue.",
-      "Included freshness, eligibility context, and admin tooling in the production workflow.",
-      "Integrated the matching system with authentication, subscriptions, billing, and the rest of the SaaS platform.",
+      "One business profile feeds the matching. It's entered once, and everything after that reads from it.",
+      "Matching combines retrieval with structured filters: industry, location, funding amount, deadline and eligibility.",
+      "Every program links to its source and is re-checked there. Closed intakes are marked, not hidden.",
+      "Built a clear hand-off from self-serve matching to a consultation or a grant writer, because AI shouldn't be the last step of an application.",
     ],
     shipped: [
-      "RAG-based matching and recommendation workflows",
-      "Automated ingestion processing more than 300 grants per day",
-      "Authentication, billing, subscriptions, and administration",
-      "Production infrastructure supporting more than 2,000 users",
+      "AI matching that ranks programs by fit and explains the match",
+      "An automated pipeline that collects programs and re-checks them at the source",
+      "Funding list, deadlines, news and pages for each region and industry",
+      "Subscriptions with a trial, consultation booking and administration",
     ],
     outcomes: [
-      "Served more than 2,000 users across Canada",
-      "Kept the grant catalogue current through a daily automated pipeline",
-      "Connected AI recommendations to a usable, monetizable SaaS workflow",
+      "More than 2,000 users across Canada",
+      "Over 700 open programs from 310 funders in one searchable place",
+      "AI recommendations that lead into a paid product and human advice",
     ],
     nextMetrics: [
-      "Grant-ingestion success rate and source freshness",
-      "Retrieval quality, recommendation latency, and groundedness",
-      "Subscription and billing workflow reliability",
-      "Admin error visibility and recovery time",
+      "Share of programs re-checked at the source each week",
+      "Match quality, judged by what people save and apply for",
+      "Time from finishing a profile to the first useful match",
+      "Failed sources, and how quickly they are repaired",
     ],
     learning:
-      "RAG quality depends on the whole data path: source freshness, structured records, retrieval, and operational tools all affect the recommendations users see.",
+      "RAG quality depends on the whole path of the data. Fresh sources, structured records, retrieval and the team's own tools all shape the match a business sees, not only the model.",
     demonstrates: [
-      "RAG implementation in production",
-      "Automated data ingestion",
+      "RAG in a paid production product",
+      "Data pipelines that stay fresh",
       "Full-stack SaaS engineering",
-      "Technical ownership at scale",
-    ],
-  },
-  {
-    slug: "habiv",
-    name: "Habiv",
-    label: "AI game platform · full-stack engineering",
-    year: "2026",
-    url: LINKS.habiv,
-    image: "/projects/habiv.png?v=2",
-    metric: "Live browser-first product",
-    summary:
-      "A browser-first home for tiny 10–45 second games: discover, play, remix, and share games made by people and AI agents.",
-    problem:
-      "AI-made games were easy to generate but difficult to experience as a product. They lived in chats, folders, and one-off demos, while players had no focused place to discover short games, creators had no publishing loop, and the platform had to keep untrusted game code away from the main app.",
-    research: [
-      "Playable game bundles are untrusted code and must remain isolated from the main application and its user session.",
-      "Publishing needed a repeatable path from an uploaded bundle or agent output through inspection, conversion, thumbnails, and smoke testing.",
-      "The platform combines public browsing and playback with authenticated creator tools and persistent game metadata.",
-      "Storage, ingest jobs, analytics, runs, and leaderboards had to support both player and creator workflows.",
-    ],
-    role:
-      "I led full-stack product engineering from the first interface through the creator platform. I built the browse and play surfaces and connected them to identity, catalog data, object storage, ingest and conversion jobs, analytics, leaderboards, and agent publishing.",
-    decisions: [
-      "Separated the game runtime onto its own origin to isolate playable bundles from Habiv cookies and application context.",
-      "Kept the public catalog and playback surface separate from authenticated publishing, account, and creator operations.",
-      "Built ingest and conversion steps to inspect uploaded bundles, detect engines, generate thumbnails, and smoke-test builds.",
-      "Added an MCP publishing route so agents can submit games into the same processing pipeline as creators.",
-    ],
-    shipped: [
-      "Responsive home feed with featured games, category navigation, search, saved games, history, and a creator profile surface",
-      "Watch pages with an embedded player, prompt and version history, comments, leaderboard, and related-game queue",
-      "Creator workflows for publishing, editing, visibility, store art, settings, API tokens, and MCP connection details",
-      "Platform foundations for Supabase identity and catalog data, R2 game storage, ingest/conversion jobs, analytics, runs, and leaderboards",
-    ],
-    outcomes: [
-      "Shipped a live browser-first game platform at habiv.com with public play and creator publishing workflows",
-      "Separated untrusted game execution from the main application context",
-      "Connected the marketplace interface to storage, ingest, analytics, runs, and leaderboard systems",
-    ],
-    nextMetrics: [
-      "Bundle validation and conversion success rates",
-      "Game startup time and runtime error rates",
-      "Isolation checks for game execution and user sessions",
-      "Reliability of publishing, analytics, and leaderboard updates",
-    ],
-    learning:
-      "A safe runtime is part of the platform architecture from the start. Separating game code from application sessions shapes storage, publishing, and playback decisions across the system.",
-    demonstrates: [
-      "Full-stack product engineering",
-      "Secure runtime boundaries",
-      "Ingest and conversion pipelines",
-      "MCP and creator integrations",
+      "Leading a product from data to billing",
     ],
   },
   {
     slug: "speediq",
     name: "SpeedIQ",
-    label: "Multi-tenant messaging platform · lead engineer",
+    label: "Customer messaging platform · lead engineer",
     year: "2025-2026",
     url: LINKS.speediq,
-    image: "/projects/speediq.png?v=2",
+    image: "/projects/speediq-2026-12.webp",
     metric: "100k+ messages delivered",
     summary:
-      "A multi-tenant marketing platform for WhatsApp and email campaigns, automation, live chat, and campaign analytics.",
+      "One shared inbox for WhatsApp, Instagram, Facebook, website chat, email, SMS and calls, with a CRM, booking, campaigns and AI that answers and follows up.",
+    facts: [
+      { value: "7", label: "channels in one conversation thread" },
+      { value: "100k+", label: "messages delivered" },
+      { value: "3", label: "campaign channels: WhatsApp, email and SMS" },
+      { value: "1", label: "thread for each customer, however they write" },
+    ],
     problem:
-      "Marketing teams needed to manage customer conversations, broadcasts, automation, and reporting across channels without stitching together separate tools or losing operational visibility.",
+      "A small business gets leads from WhatsApp, social media, email, its website and the phone, usually in separate apps on separate people's devices. Messages get missed, nobody knows who replied, and campaigns run somewhere else again. SpeedIQ began as WhatsApp and email marketing, and grew into the place where the whole conversation happens.",
     research: [
-      "Campaigns and support conversations needed to share customer, channel, and delivery data across the platform.",
-      "The platform had to isolate workspaces while handling asynchronous delivery events and third-party API constraints.",
-      "WhatsApp Business onboarding depended on Meta account setup and embedded signup workflows.",
+      "The same person writes from several channels, so identity has to be matched on real phone numbers and emails before one thread can make sense.",
+      "Delivery is asynchronous. Providers retry, reorder and rate-limit, so sending and receiving both had to survive repeats and delays.",
+      "Connecting a WhatsApp Business account is a hard first step for a small team, so onboarding was an engineering problem as much as a design one.",
     ],
     role:
-      "I led engineering delivery across onboarding, messaging, automation, analytics, and Meta Business API integration for a multi-tenant WhatsApp and email platform.",
+      "I lead engineering for the platform and write much of it: channel integrations, the inbox, campaigns, AI agents, booking, CRM, billing, and the onboarding flows for Meta's Business API.",
     decisions: [
-      "Used tenant-aware workspaces for teams, permissions, channel connections, and campaign data.",
-      "Integrated Meta embedded signup and Business API flows into the platform onboarding path.",
-      "Connected broadcasts, chatbot automation, live chat, webhooks, and analytics to shared customer workflows.",
-      "Included campaign delivery visibility so operators could inspect outcomes across channels.",
+      "One contact and one timeline, with each channel as an adapter, so a new channel doesn't need a new inbox.",
+      "Campaigns are sent in small scheduled batches with limited concurrency, and credits, refunds and results are recorded for each recipient.",
+      "AI agents act only through typed tools. Bookings and other real actions need the customer's own clear yes, understood in English, Hindi and Arabic.",
+      "Contact details are saved only when they appear in the customer's words, so the AI can't fill a CRM with guesses.",
+      "Projects are isolated with row-level security, with roles and masked personal data inside a team.",
     ],
     shipped: [
-      "WhatsApp and email broadcasts",
-      "Chatbot automation and live team inbox",
-      "Campaign analytics and delivery visibility",
-      "Meta Business API onboarding and multi-tenant controls",
+      "Shared inbox across WhatsApp, Instagram, Facebook, web chat, email, SMS and voice",
+      "WhatsApp, email and SMS campaigns with delivery and engagement reporting",
+      "AI replies, appointment booking, no-code forms and workflows",
+      "CRM pipelines, lead capture, prospecting, team roles and billing",
     ],
     outcomes: [
-      "Delivered more than 100,000 messages across supported channels",
-      "Created one operating surface for campaign execution and customer conversations",
-      "Turned a complex third-party API workflow into a team-facing SaaS product",
+      "More than 100,000 messages delivered",
+      "Grew from a two-channel campaign tool into a full customer conversation platform",
+      "Turned Meta's account setup into a guided flow inside the product",
     ],
     nextMetrics: [
-      "Message delivery and webhook processing success rates",
-      "Campaign queue latency and retry behavior",
-      "Meta connection health and reauthorization recovery",
-      "Tenant isolation across teams, contacts, and analytics",
+      "Delivery and webhook success by channel",
+      "Time to first reply, by a person and by AI",
+      "How often an AI conversation needs a person to step in",
+      "Channel connections that expire, and how fast they recover",
     ],
     learning:
-      "Third-party messaging APIs make retries, webhook handling, connection health, and failure visibility core parts of a reliable multi-tenant platform.",
+      "Letting AI talk to customers is mostly a question of limits. Explicit confirmation, saving only what was said and an easy hand-off to a person belong in code, not in the prompt.",
     demonstrates: [
-      "Multi-tenant architecture",
-      "Meta Business API integration",
-      "Messaging and webhook workflows",
+      "Multi-tenant, multi-channel architecture",
+      "Meta, email and telephony integrations",
+      "AI agents with real-world actions",
       "Technical leadership and delivery",
     ],
   },
@@ -284,9 +278,9 @@ export const SELECTED_WORK: Work[] = [
     name: "Apstic",
     year: "2025",
     blurb:
-      "An AI automation studio connecting CRMs, commerce, accounting, and communication workflows.",
-    href: "https://apstic.com",
-    image: "/projects/apstic.png",
+      "An AI automation studio. It maps how a team works, connects the tools they already use, and keeps people in charge of the decisions that need them.",
+    href: "https://www.apstic.com",
+    image: "/projects/apstic-2026-12.webp",
   },
 ];
 
@@ -295,13 +289,13 @@ export const EXPERIENCE = [
     period: "06/2026-Present",
     title: "Founder and Lead Engineer",
     org: "Docsiv",
-    detail: "Build the AI document workspace end to end and lead technical direction across editors, multi-tenant workspaces, branded client portals, collaboration, analytics, and billing.",
+    detail: "Design and build the AI workspace end to end: seventeen editors, the AI inside them, sending and signing, client portals, billing and the release pipeline.",
   },
   {
     period: "01/2026-Present",
     title: "Lead Engineer, AI Products",
     org: "Virtual Xcellence",
-    detail: "Lead engineering across Govgrant.ca and SpeedIQ, including RAG recommendations, data pipelines, multi-tenant systems, messaging integrations, and production SaaS delivery.",
+    detail: "Lead engineering across Govgrant.ca and SpeedIQ, including grant matching, data pipelines, a seven-channel inbox, AI agents, and production SaaS delivery.",
   },
   {
     period: "10/2022-01/2026",
@@ -325,35 +319,52 @@ export const ENGINEERING_APPROACH = [
 ];
 
 export const SERVICES = [
-  "Full-stack SaaS engineering",
-  "AI, RAG & agent systems",
-  "Backend APIs & integrations",
-  "Multi-tenant architecture",
-  "Technical direction & delivery",
-  "Hands-on team leadership",
+  "End-to-end SaaS architecture and development",
+  "Agentic AI and tool execution",
+  "RAG, search and data pipelines",
+  "Browser-based editors and WebAssembly",
+  "Real-time collaboration and synchronisation",
+  "Multi-tenant infrastructure and billing",
+  "APIs, MCP servers and integrations",
+  "Product design and engineering",
+  "Technical leadership and delivery",
 ];
 
 export const STACK = [
-  "Next.js · React · TypeScript · Tailwind",
-  "Node.js · Express · Python · Django",
-  "PostgreSQL · Supabase · MongoDB · SQL",
-  "OpenAI · Claude · Gemini · Vercel AI SDK",
-  "RAG · AI agents · n8n · webhooks",
-  "Docker · Vercel · Railway · CI/CD",
-  "Stripe · ChargeBee · Dodo Payments",
+  { area: "Frontend", tools: "TypeScript · Next.js · React · Tailwind" },
+  { area: "Backend", tools: "Node.js · Python · Express · Django" },
+  { area: "Data", tools: "PostgreSQL · Supabase · MongoDB" },
+  { area: "AI models", tools: "Claude · OpenAI · Gemini · Vercel AI SDK" },
+  { area: "AI systems", tools: "AI Agents · RAG · MCP · n8n" },
+  { area: "Real-time", tools: "WebAssembly · Yjs · Supabase Realtime" },
+  { area: "Messaging", tools: "WhatsApp API · Twilio · Resend" },
+  { area: "Payments", tools: "Stripe · Dodo · Razorpay · Chargebee" },
+  { area: "Delivery", tools: "Vercel · Docker · Railway · CI/CD" },
 ];
 
 export type NowItem = { text: string; live?: boolean; href?: string };
 export const NOW: NowItem[] = [
-  { text: "Building and improving Docsiv as founder and lead engineer", live: true },
-  { text: "Onboarding early agencies to Docsiv", live: true },
-  { text: "Leading engineering delivery for Govgrant.ca and SpeedIQ", live: true },
-  { text: "Shipping AI, collaboration, and workflow improvements" },
-  { text: "Writing engineering case studies", href: "/work/docsiv" },
-  { text: "Open to senior full-stack, tech lead, and engineering lead roles" },
-  { text: "Living in Bangalore and drinking too much filter coffee ☕" },
+  { text: "Building and growing Docsiv, with paying customers internationally", live: true },
+  { text: "Just shipped a complete mobile experience for Docsiv", live: true, href: "https://www.docsiv.com/changelog" },
+  { text: "Improving product usability, onboarding and activation", live: true },
+  { text: "Building faster, more reliable and cost-efficient AI systems", live: true },
+  { text: "Leading engineering for Govgrant.ca and SpeedIQ", live: true },
+  { text: "Learning more about product design, distribution and growth" },
+  { text: "Open to senior engineering and technical leadership roles" },
+  { text: "Based in Bangalore, powered by filter coffee" },
 ];
-export const NOW_UPDATED = "Updated September 2026";
+export const NOW_UPDATED = "Updated December 2026";
+
+/** The player's one song. Its beat is in music.ts. The player shows only once `cleared` is true: the artists have said
+ *  it may be here, and public/music (the file and its cover) has been added to the repository. */
+export const SONG = {
+  cleared: false,
+  title: "ghostlike",
+  artist: "freshgoodies X ENRA",
+  src: "/music/ghostlike.mp3",
+  cover: "/music/ghostlike.webp",
+  seconds: 102,
+};
 
 export const CONTACT = [
   { label: "Email", href: "mailto:ittsneeraj@gmail.com", handle: "ittsneeraj@gmail.com" },

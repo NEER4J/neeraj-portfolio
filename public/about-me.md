@@ -1,35 +1,36 @@
 # Neeraj Kumar Sharma
 
-Full-stack engineer and hands-on technical lead with 5+ years building AI and SaaS products for real users. I work across frontend, backend, data, and AI integrations, and lead technical direction and delivery while staying close to the code.
+Founder, product builder and full-stack engineer. For over five years, I've been building software at the intersection of engineering, design and AI. I like building thoughtful products that make complex things simple.
 
-## Engineering strengths
+## Engineering
 
-- Full-stack product development with Next.js, React, TypeScript, Node.js, and Python
-- Production AI features, RAG pipelines, agents, and document workflows
-- Multi-tenant SaaS, APIs, integrations, billing, and analytics
-- Technical architecture, delivery ownership, and cross-functional engineering leadership
+- End-to-end SaaS architecture and development
+- Agentic AI and tool execution
+- RAG, search and data pipelines
+- Browser-based editors and WebAssembly
+- Real-time collaboration and synchronisation
+- Multi-tenant infrastructure and billing
+- APIs, MCP servers and integrations
+- Product design and engineering
+- Technical leadership and delivery
 
 ## Selected work
 
 ### [Docsiv](https://docsiv.com)
 
-Founder and Lead Engineer. Built and launched an AI document workspace for agencies, spanning document editors, brand kits, multi-tenant workspaces, branded client portals, collaboration, analytics, e-signature, and credit billing. Now building with early agency users.
+Founder and Lead Engineer. An AI workspace where agencies and freelancers pitch, propose, send, get signed, onboard clients and deliver the work. Rebuilt from scratch, live since October 2026 and used by 1,000+ people internationally, with seventeen editors, an AI that operates them, 600+ templates, tracked links, e-signatures, branded client portals, 42 connected apps, an MCP server, live co-editing and credit billing. [Case study](https://itsneeraj.com/work/docsiv).
 
 ### [Govgrant.ca](https://govgrant.ca)
 
-Lead Engineer. Built a RAG-based grant discovery platform serving 2,000+ users, with an automated pipeline that refreshes 300+ grants daily, plus authentication, subscriptions, billing, and administration.
+Lead Engineer. AI grant matching for Canadian businesses, serving 2,000+ users, with 700+ open programs from 310 funders collected and re-checked at the source, plus accounts, subscriptions, billing, and administration. [Case study](https://itsneeraj.com/work/govgrant).
 
-### [SpeedIQ](https://app.speediq.ai)
+### [SpeedIQ](https://www.speediq.ai)
 
-Lead Engineer. Built major systems for a multi-tenant WhatsApp and email marketing platform, including Meta Business API onboarding, broadcasts, chatbot automation, live chat, webhooks, and campaign analytics. The platform has delivered 100,000+ messages.
+Lead Engineer. One inbox for WhatsApp, Instagram, Facebook, website chat, email, SMS and calls, with a CRM, booking, campaigns, workflows and AI replies. The platform has delivered 100,000+ messages. [Case study](https://itsneeraj.com/work/speediq).
 
-### [Habiv](https://habiv.com)
+### [Apstic](https://www.apstic.com)
 
-Full-stack product engineering for a browser-first home for short games. Built creator and player workflows, game ingestion and conversion, storage, analytics, leaderboards, and isolated game execution.
-
-### Apstic
-
-Built automation workflows connecting CRMs, commerce, accounting, messaging, and browser tasks, alongside a local-first AI assistant.
+An AI automation studio that connects the tools a team already uses and keeps people in charge of the decisions that need them.
 
 ## Experience
 
@@ -42,7 +43,7 @@ At NJ Designpark, I shipped SaaS products for education, trades, and service bus
 
 ## Technical stack
 
-TypeScript, JavaScript, Python, SQL, Next.js, React, Node.js, Express, Django, PostgreSQL, Supabase, MongoDB, OpenAI, Claude, Gemini, RAG, Vercel AI SDK, n8n, Docker, Vercel, Railway, Stripe, ChargeBee, and Dodo Payments.
+TypeScript, JavaScript, Python, SQL, Next.js, React, Tailwind CSS, Node.js, Express, Django, PostgreSQL, Supabase, MongoDB, Claude, OpenAI, Gemini, Vercel AI SDK, AI agents, RAG, embeddings, MCP, n8n, WebAssembly, Yjs, WhatsApp Business API, Twilio, Resend, Stripe, Dodo Payments, Razorpay, ChargeBee, Vercel, Docker, Railway, and CI/CD.
 
 ## Education
 
@@ -50,7 +51,7 @@ B.Tech in Computer Science, Chhattisgarh Swami Vivekanand Technical University, 
 
 ## Roles and contact
 
-Open to senior full-stack engineer, tech lead, and hands-on engineering lead roles with AI and SaaS teams. Based in India and open to remote work.
+Open to senior engineering and hands-on technical leadership roles across AI and SaaS. Based in India and open to remote work.
 
 - Website: https://itsneeraj.com
 - Email: ittsneeraj@gmail.com

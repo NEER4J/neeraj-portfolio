@@ -3,6 +3,8 @@ import { ThemeToggle } from "@/components/portfolio/theme-toggle";
 import { LocalTime } from "@/components/portfolio/local-time";
 import { WorkSlider } from "@/components/portfolio/work-slider";
 import { Activity } from "@/components/portfolio/activity";
+import { Hands } from "@/components/portfolio/hands";
+import { MusicPlayer } from "@/components/portfolio/music-player";
 import { Pet } from "@/components/portfolio/pet";
 import { Loader } from "@/components/portfolio/loader";
 import { SideNav } from "@/components/portfolio/side-nav";
@@ -10,6 +12,7 @@ import { getContributions } from "@/components/portfolio/github";
 import {
   INTRO,
   LINKS,
+  SONG,
   EXPERIENCE,
   SERVICES,
   STACK,
@@ -30,7 +33,8 @@ export default async function HomePage() {
       <Loader />
       <Pet />
       <SideNav />
-      <div className="mx-auto w-full max-w-[620px] px-6 pb-28 pt-14 sm:pt-20">
+      {SONG.cleared && <MusicPlayer />}
+      <div className="mx-auto w-full max-w-[620px] px-6 pb-10 pt-14 sm:pt-20">
       {/* Header ------------------------------------------------------- */}
       <header className="v2-fade flex items-center justify-between">
         <a href="#hello" aria-label="Neeraj Sharma" className="inline-flex">
@@ -67,18 +71,17 @@ export default async function HomePage() {
         <div className="mt-6 space-y-5 text-[16px] leading-[1.72] text-[var(--v2-fg-soft)]">
           <p>{INTRO.before}</p>
           <p>
-            I built and launched{" "}
+            I&apos;m the founder of{" "}
             <a href={LINKS.docsiv} target="_blank" rel="noreferrer" className={linkCls}>
               Docsiv
             </a>
-            , an AI document workspace for agencies. I designed and built its
-            editors, multi-tenant workspaces, branded client portals,
-            collaboration, analytics, and billing.
+            , an AI workspace for creating and delivering client work, now
+            serving users internationally.
           </p>
           <p>
             At{" "}
             <span className="font-medium text-[var(--v2-fg)]">Virtual Xcellence</span>
-            , I lead engineering for AI products including{" "}
+            , I lead engineering for AI products, including{" "}
             <a href={LINKS.govgrant} target="_blank" rel="noreferrer" className={linkCls}>
               Govgrant.ca
             </a>{" "}
@@ -88,6 +91,7 @@ export default async function HomePage() {
             </a>
             .
           </p>
+          <p>{INTRO.after}</p>
         </div>
       </section>
 
@@ -121,29 +125,37 @@ export default async function HomePage() {
         </ul>
       </Section>
 
-      {/* Services + Stack -------------------------------------------- */}
-      <div className="mt-20 grid grid-cols-1 gap-14 sm:grid-cols-2 sm:gap-8">
-        <div className="v2-fade" style={{ animationDelay: "60ms" }}>
-          <h2 className="v2-label mb-5">engineering</h2>
-          <ul className="space-y-2.5">
-            {SERVICES.map((item) => (
-              <li key={item} className="text-[15px] leading-[1.5] text-[var(--v2-fg-soft)]">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="v2-fade" style={{ animationDelay: "60ms" }}>
-          <h2 className="v2-label mb-5">stack</h2>
-          <ul className="space-y-2.5">
-            {STACK.map((item) => (
-              <li key={item} className="text-[15px] leading-[1.5] text-[var(--v2-fg-soft)]">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      {/* Engineering + stack ----------------------------------------- */}
+      <Section label="engineering" delay="60ms">
+        {/* The gaps are the lines: the grid's own colour showing between the cells. */}
+        <ul className="grid grid-cols-2 gap-px border border-[var(--v2-line)] bg-[var(--v2-line)] sm:grid-cols-3">
+          {SERVICES.map((item, i) => (
+            <li
+              key={item}
+              className="flex min-h-[116px] flex-col justify-between gap-5 bg-[var(--v2-bg)] p-4 last:col-span-2 last:min-h-0 sm:last:col-span-1 sm:last:min-h-[116px]"
+            >
+              <span aria-hidden className="font-[family-name:var(--v2-mono)] text-[11px] tabular-nums text-[var(--v2-muted)]">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="text-pretty text-[14px] leading-[1.4] tracking-[-0.01em] text-[var(--v2-fg)]">{item}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section label="stack" delay="60ms">
+        <dl>
+          {STACK.map((row) => (
+            <div
+              key={row.area}
+              className="grid grid-cols-[minmax(0,6rem)_1fr] items-baseline gap-4 border-t border-[var(--v2-line)] py-3 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,7.5rem)_1fr]"
+            >
+              <dt className="text-[13px] text-[var(--v2-muted)]">{row.area}</dt>
+              <dd className="text-[15px] leading-[1.5] tracking-[-0.01em] text-[var(--v2-fg)]">{row.tools}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
 
       {/* Now --------------------------------------------------------- */}
       <section id="now" className="v2-fade mt-20 scroll-mt-8" style={{ animationDelay: "60ms" }}>
@@ -166,7 +178,7 @@ export default async function HomePage() {
               {item.href ? (
                 <a
                   href={item.href}
-                  target="_blank"
+                  target={item.href.startsWith("/") ? undefined : "_blank"}
                   rel="noreferrer"
                   className="group inline-flex items-baseline gap-1.5 text-[15px] leading-[1.55] text-[var(--v2-fg-soft)]"
                 >
@@ -177,7 +189,7 @@ export default async function HomePage() {
                     aria-hidden
                     className="text-[12px] text-[var(--v2-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   >
-                    ↗
+                    {item.href.startsWith("/") ? "→" : "↗"}
                   </span>
                 </a>
               ) : (
@@ -196,20 +208,21 @@ export default async function HomePage() {
 
       {/* Contact ----------------------------------------------------- */}
       <Section id="contact" label="contact" delay="60ms">
-        <p className="text-[15px] leading-[1.72] text-[var(--v2-fg-soft)]">
-          I&apos;m open to senior full-stack engineer, tech lead, or hands-on
-          engineering lead roles with AI and SaaS teams. I can own architecture
-          and delivery while staying close to implementation. Best path is a{" "}
-          <a
-            href={CALL}
-            target="_blank"
-            rel="noreferrer"
-            className="v2-link text-[var(--v2-fg)] decoration-[var(--v2-line-strong)]"
-          >
-            30-min call
-          </a>
-          .
-        </p>
+        <div className="space-y-4 text-[15px] leading-[1.72] text-[var(--v2-fg-soft)]">
+          <p>
+            I&apos;m open to senior engineering and hands-on technical leadership
+            roles across AI and SaaS. I bring a founder&apos;s perspective to
+            product development, with the ability to own architecture, design and
+            delivery while staying close to the code.
+          </p>
+          <p>
+            Let&apos;s start with a{" "}
+            <a href={CALL} target="_blank" rel="noreferrer" className={linkCls}>
+              30-minute conversation
+            </a>
+            .
+          </p>
+        </div>
         <ul className="mt-5 flex flex-col">
           {CONTACT.map((c) => (
             <li key={c.label} className="border-t border-[var(--v2-line)] first:border-t-0">
@@ -240,7 +253,7 @@ export default async function HomePage() {
       </Section>
 
       {/* Activity ---------------------------------------------------- */}
-      <Activity days={contributions} />
+      <Activity user="NEER4J" initial={contributions} />
 
       {/* Footer ------------------------------------------------------ */}
       <footer className="v2-fade mt-24 flex items-center justify-between border-t border-[var(--v2-line)] pt-6 text-[12px] text-[var(--v2-muted)]">
@@ -248,6 +261,9 @@ export default async function HomePage() {
         <span>{FOOTER_NOTE}</span>
       </footer>
       </div>
+
+      {/* The very end ------------------------------------------------ */}
+      <Hands />
     </>
   );
 }

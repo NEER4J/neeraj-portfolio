@@ -3,6 +3,9 @@
 .work-slider .swiper-wrapper {
   align-items: stretch;
 }
+.work-slider.swiper {
+  padding-bottom: 4px; /* or the bottom edge of the cards' buttons is cut off */
+}
 
 /* ──────────────────────────────────────────────────────────────
    THEME SYSTEM
@@ -471,8 +474,8 @@ html {
 }
 
 /* Theme switch: circular reveal that flows out from the toggle button.
-   The JS animates ::view-transition-new(root)'s clip-path; here we just stop
-   the default cross-fade and keep the new (post-switch) snapshot on top. */
+   theme-wipe.ts animates ::view-transition-new(root)'s clip-path; here we just
+   stop the default cross-fade and keep the new (post-switch) snapshot on top. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -496,6 +499,7 @@ html {
   --c-glint: #f2fdee;
   --c-mint: #ddf1d9;
   --c-green: #178f39;
+  --c-phones: #2f6bea;
   --p-shadow: 0 calc(var(--cell) * 0.6) 0 rgba(27, 20, 16, 0.15);
   --p-glow: none;
   --bub-bg: #fffdf4;
@@ -514,6 +518,23 @@ html {
   cursor: grab;
   touch-action: none;
   outline: none;
+  visibility: hidden; /* until it's the loader, or pet.tsx has given it a place */
+}
+#pet.placed,
+html.preload #pet {
+  visibility: visible;
+}
+/* The loader, from the first paint: centred and saying so before any JavaScript runs. pet.tsx takes over from
+   exactly here (centerPet, startLoading). */
+html.preload #pet {
+  left: calc(50vw - var(--s) / 2);
+  top: calc(50vh - var(--s) / 2);
+}
+html.preload #pet .bub {
+  left: 64%;
+  bottom: 58%;
+  opacity: 1;
+  transform: none;
 }
 /* dark palette — follows system when no explicit choice */
 @media (prefers-color-scheme: dark) {
@@ -523,6 +544,7 @@ html {
     --c-glint: #fff3d2;
     --c-mint: #c2e7c5;
     --c-green: #27c355;
+  --c-phones: #4f8bff;
     --p-shadow: 0 calc(var(--cell) * 0.6) 0 rgba(0, 0, 0, 0.55);
     --p-glow: drop-shadow(0 0 3px rgba(255, 122, 54, 0.45));
     --bub-bg: #1d1829;
@@ -540,6 +562,7 @@ html {
   --c-glint: #fff3d2;
   --c-mint: #c2e7c5;
   --c-green: #27c355;
+  --c-phones: #4f8bff;
   --p-shadow: 0 calc(var(--cell) * 0.6) 0 rgba(0, 0, 0, 0.55);
   --p-glow: drop-shadow(0 0 3px rgba(255, 122, 54, 0.45));
   --bub-bg: #1d1829;
@@ -605,6 +628,29 @@ html {
 }
 #pet svg.worry .g-browWorry {
   display: block;
+}
+
+/* ---- headphones: they drop on while the song plays ---- */
+#pet svg {
+  overflow: visible;
+}
+#pet .g-phones {
+  display: none;
+}
+#pet svg.phones .g-phones {
+  display: block;
+  animation: phones-on 0.36s steps(6);
+}
+@keyframes phones-on {
+  from {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pet svg.phones .g-phones {
+    animation: none;
+  }
 }
 
 /* ---- 2-frame walk (translate is in SVG user units) ---- */
@@ -887,4 +933,114 @@ html.preload .v2-fade {
 }
 @media (prefers-reduced-motion: reduce) {
   .pm-button, .pm-shot img { transition: none !important; }
+}
+
+/* The song's progress bar (music-player.tsx): a thin line with a generous area to press. */
+.music-seek {
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin: 0 0 -5px;
+  appearance: none;
+  background: linear-gradient(to right, var(--gh3) var(--at, 0%), var(--v2-line-strong) var(--at, 0%)) center / 100% 3px no-repeat;
+  cursor: pointer;
+}
+.music-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 9px;
+  height: 9px;
+  background: var(--gh3);
+}
+.music-seek::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gh3);
+}
+.music-seek:focus-visible {
+  outline: 2px solid var(--gh3);
+  outline-offset: 1px;
+}
+
+/* The hands that end the page (hands.tsx). The spark between them is the gumball's orange. */
+.hands {
+  --spark: #e2551b;
+  display: block;
+  width: 100%;
+  height: clamp(360px, 46vw, 780px);
+  font-family: var(--v2-mono);
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-v2-theme]) .hands { --spark: #ff7d42; }
+}
+[data-v2-theme="dark"] .hands { --spark: #ff7d42; }
+
+/* The bar at the foot of each work card (ascii-button.tsx). */
+.ascii-button {
+  --c-ember: #e2551b;
+  position: relative;
+  display: flex;
+  height: 60px;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0 20px;
+  border: 1px solid var(--v2-line-strong);
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--v2-fg);
+  transition: border-color 0.25s ease;
+}
+.ascii-button:hover,
+a:focus-visible .ascii-button {
+  border-color: var(--v2-fg-soft);
+}
+.ascii-button canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--v2-mono);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-v2-theme]) .ascii-button { --c-ember: #ff7d42; }
+}
+[data-v2-theme="dark"] .ascii-button { --c-ember: #ff7d42; }
+
+/* The dithered edge of the theme switch (theme-wipe.ts): a layer of its own over the page while it runs. */
+.theme-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  width: 100vw;
+  height: 100vh;
+  font-family: var(--v2-mono);
+  pointer-events: none;
+  view-transition-name: theme-wipe;
+}
+::view-transition-group(theme-wipe) {
+  z-index: 2;
+}
+::view-transition-group(theme-wipe),
+::view-transition-new(theme-wipe) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The cursor's trail (cursor-trail.tsx): over the page's background, under everything on it. */
+.v2-scope {
+  isolation: isolate;
+}
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  font-family: var(--v2-mono);
+  color: var(--v2-muted);
+  pointer-events: none;
 }

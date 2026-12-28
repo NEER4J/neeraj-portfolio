@@ -25,9 +25,10 @@ export function Loader() {
     } catch {}
 
     let done = false;
-    const start = performance.now();
+    // Counted from when the loader appeared, not from when this code arrived.
+    const start = (window as { __bootAt?: number }).__bootAt ?? performance.now();
     const MIN = firstVisit ? 2000 : 300;
-    const MAX = firstVisit ? 5000 : 4500;
+    const MAX = 3500;
 
     const reveal = () => {
       if (done) return;

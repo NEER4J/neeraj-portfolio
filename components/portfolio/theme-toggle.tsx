@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { wipeTheme } from "./theme-wipe";
 
 const KEY = "neeraj.v2.theme";
 type Mode = "light" | "dark";
-
-type ViewTransitionDocument = Document & {
-  startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-};
 
 function systemMode(): Mode {
   if (typeof window === "undefined" || !window.matchMedia) return "light";
@@ -47,45 +45,14 @@ export function ThemeToggle() {
 
   function toggle() {
     const next: Mode = mode === "dark" ? "light" : "dark";
-    const doc = document as ViewTransitionDocument;
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    // No View Transitions support (or reduced motion): flip instantly.
-    if (!doc.startViewTransition || reduce) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // No view transitions, or reduced motion: change at once.
+    if (still || typeof document.startViewTransition !== "function") {
       commit(next);
       return;
     }
-
-    // Origin of the reveal = center of the toggle button.
-    const rect = btnRef.current?.getBoundingClientRect();
-    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
-    const y = rect ? rect.top + rect.height / 2 : 40;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-
-    // Lightweight circular reveal: animate clip-path on the new-theme snapshot.
-    // clip-path is compositor-friendly (unlike an animated blurred mask), so
-    // the switch stays smooth even on a content-heavy page.
-    const transition = doc.startViewTransition(() => commit(next));
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 420,
-          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        },
-      );
-    });
+    const button = btnRef.current!.getBoundingClientRect();
+    wipeTheme(button.left + button.width / 2, button.top + button.height / 2, () => flushSync(() => commit(next)));
   }
 
   return (

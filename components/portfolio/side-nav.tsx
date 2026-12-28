@@ -12,12 +12,14 @@ const ITEMS = [
 
 export function SideNav() {
   const [active, setActive] = useState("hello");
+  const [away, setAway] = useState(false); // out of the way of the hands that end the page
 
   useEffect(() => {
     const els = ITEMS.map((i) => document.getElementById(i.id)).filter(
       (el): el is HTMLElement => el !== null,
     );
     if (!els.length) return;
+    const hands = document.querySelector(".hands");
 
     let raf = 0;
     let current = "";
@@ -38,6 +40,7 @@ export function SideNav() {
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 2;
       if (atBottom) id = els[els.length - 1].id;
+      setAway(!!hands && hands.getBoundingClientRect().top < window.innerHeight * 0.62);
       if (id !== current) {
         current = id;
         setActive(id);
@@ -59,8 +62,10 @@ export function SideNav() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-y-0 left-8 z-40 hidden items-center lg:flex xl:left-12">
-      <nav className="v2-fade pointer-events-auto flex flex-col gap-1" aria-label="Sections">
+    <div
+      className={`pointer-events-none fixed inset-y-0 left-8 z-40 hidden items-center transition-[opacity,visibility] duration-300 lg:flex xl:left-12 ${away ? "invisible opacity-0" : ""}`}
+    >
+      <nav className={`v2-fade flex flex-col gap-1 ${away ? "" : "pointer-events-auto"}`} aria-label="Sections">
         {ITEMS.map((it) => {
           const on = active === it.id;
           return (

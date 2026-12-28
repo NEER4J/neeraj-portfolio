@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { music } from "./music";
+import { EYES, OX, SPRITE } from "./pet-sprite";
 
 // A faithful port of the "Pixel Pet" — a draggable pixel-art companion that
 // docks to screen edges, tracks the cursor, walks, blinks, naps, and reacts.
@@ -30,7 +32,7 @@ export function Pet() {
       startEdge: "bottom" as Edge,
       startFrac: 0,
       margin: 22,
-      peekCells: { idle: 12, alert: 15, sleep: 8, happy: 16, drag: 12 } as Record<string, number>,
+      peekCells: { idle: 12, alert: 15, sleep: 8, happy: 16, drag: 12, listen: 15 } as Record<string, number>,
       sleepAfter: 15000,
       remember: true,
       phrases: {
@@ -40,138 +42,12 @@ export function Pet() {
         petted: ["prrr", "<3", ":D", "again!"],
         hop: ["hup!", "wheee"],
         wake: ["?!", "five more min"],
+        music: ["ooh", "this one <3", "turn it up"],
+        quiet: ["encore?", "aw. ok."],
       },
     };
 
-    /* ======================= SPRITE ==========================
-       18 x 21 grid.  O outline · R body · M light · G green    */
-    const BODY = [
-      ".......OOOOOOO....",
-      ".....OORRRRRRRO...",
-      "....ORRRRRRRRRRO..",
-      "...ORRRRRRRRRRRO..",
-      "...ORRRRRRRRRRRRO.",
-      "..ORRRRRRRRRRRRRO.",
-      "..ORRRRRRRRRRRRRRO",
-      "..ORRRRRRRRRRRRRRO",
-      ".OORRRRRRRRRRRRRRO",
-      "ORRRRRRRRRRRRRRRRO",
-      "ORRRRRRRRRRRRRRRO.",
-      ".ORRO.............",
-      "..OO..............",
-    ];
-    const LEG_L = ["", "", "", "", "", "", "", "", "", "", "",
-      ".....OORORO.......",
-      "......ORORO.......",
-      "......ORORO.......",
-      ".......OORO.......",
-      "........OMO.......",
-      "......OOOGO.......",
-      ".....OMGGMO.......",
-      ".....OMMGMO.......",
-      ".....OMMGGO.......",
-      ".....OOOOOO.......",
-    ];
-    const LEG_R = ["", "", "", "", "", "", "", "", "", "", "",
-      "..........OROROO..",
-      "..........ORORO...",
-      "..........ORORO...",
-      "..........OROO....",
-      "..........OMO.....",
-      "..........OGOOO...",
-      "..........OMGGMO..",
-      "..........OMGMMO..",
-      "..........OGGMMO..",
-      "..........OOOOOO..",
-    ];
-    const BROW = ["", "", "", "......OO....OO...."];
-    const BROW_UP = ["", "", "......OO....OO...."];
-    const EYES: [number, number][] = [[6, 5], [12, 5]]; // top-left of each 3x3 eye
-    const OX = 1.5; // centres the 18-wide sprite in the 21 box
-    const COL: Record<string, string> = {
-      O: "var(--c-line)",
-      R: "var(--c-body)",
-      M: "var(--c-mint)",
-      G: "var(--c-green)",
-    };
-
-    /* ======================= BUILD ======================= */
-    svg.innerHTML = "";
-    const NS = "http://www.w3.org/2000/svg";
-    const rect = (x: number, y: number, w: number, h: number, f: string) => {
-      const r = document.createElementNS(NS, "rect");
-      r.setAttribute("x", String(x));
-      r.setAttribute("y", String(y));
-      r.setAttribute("width", String(w));
-      r.setAttribute("height", String(h));
-      r.setAttribute("fill", f);
-      return r;
-    };
-    const layer = (cls: string, map: string[]) => {
-      const g = document.createElementNS(NS, "g");
-      g.setAttribute("class", cls);
-      map.forEach((row, y) => {
-        let x = 0;
-        while (x < row.length) {
-          const ch = row[x];
-          if (COL[ch]) {
-            let e = x;
-            while (row[e + 1] === ch) e++;
-            g.appendChild(rect(OX + x, y, e - x + 1, 1, COL[ch]));
-            x = e;
-          }
-          x++;
-        }
-      });
-      svg.appendChild(g);
-      return g;
-    };
-
-    layer("g-legL", LEG_L);
-    layer("g-legR", LEG_R);
-    layer("g-body", BODY);
-    layer("g-brow", BROW);
-    layer("g-browUp", BROW_UP);
-
-    // worried brows — inner ends lifted
-    const worry = document.createElementNS(NS, "g");
-    worry.setAttribute("class", "g-browWorry");
-    ([[6, 4], [7, 3], [12, 3], [13, 4]] as [number, number][]).forEach(([x, y]) =>
-      worry.appendChild(rect(OX + x, y, 1, 1, COL.O)),
-    );
-    svg.appendChild(worry);
-
-    // eyes + tracking glint
-    const eyeG = document.createElementNS(NS, "g");
-    eyeG.setAttribute("class", "g-eye");
-    const glints: SVGRectElement[] = [];
-    EYES.forEach(([ex, ey]) => {
-      eyeG.appendChild(rect(OX + ex, ey, 3, 3, COL.O));
-      const g = rect(OX + ex + 2, ey, 1, 1, "var(--c-glint)");
-      eyeG.appendChild(g);
-      glints.push(g);
-    });
-    svg.appendChild(eyeG);
-
-    // closed eyes
-    const lid = document.createElementNS(NS, "g");
-    lid.setAttribute("class", "g-lid");
-    EYES.forEach(([ex, ey]) => {
-      lid.appendChild(rect(OX + ex, ey, 3, 3, COL.R));
-      lid.appendChild(rect(OX + ex, ey + 1, 3, 1, COL.O));
-    });
-    svg.appendChild(lid);
-
-    // happy ^ ^ eyes
-    const hap = document.createElementNS(NS, "g");
-    hap.setAttribute("class", "g-happy");
-    EYES.forEach(([ex, ey]) => {
-      hap.appendChild(rect(OX + ex, ey, 3, 3, COL.R));
-      hap.appendChild(rect(OX + ex, ey + 2, 1, 1, COL.O));
-      hap.appendChild(rect(OX + ex + 1, ey + 1, 1, 1, COL.O));
-      hap.appendChild(rect(OX + ex + 2, ey + 2, 1, 1, COL.O));
-    });
-    svg.appendChild(hap);
+    const glints = [...svg.querySelectorAll<SVGRectElement>(".glint")];
 
     /* ======================= STATE ======================= */
     const ANG: Record<Edge, number> = { bottom: 0, top: 180, left: 90, right: -90 };
@@ -251,12 +127,49 @@ export function Pet() {
     function setMode(m: string) {
       if (mode === m) return;
       mode = m;
-      svg!.classList.toggle("alert", m === "alert");
+      svg!.classList.toggle("alert", m === "alert" || m === "listen"); // brows up
       svg!.classList.toggle("worry", m === "drag");
       svg!.classList.toggle("dangle", m === "drag");
-      svg!.classList.toggle("happy", m === "happy");
+      svg!.classList.toggle("happy", m === "happy" || m === "listen"); // eyes closed, enjoying it
       if (m === "sleep") svg!.classList.add("blink");
       else svg!.classList.remove("blink");
+    }
+
+    /** What it goes back to after anything else. */
+    const rest = () => setMode(music.playing ? "listen" : "idle");
+
+    /* ======================= MUSIC =======================
+       While the player plays (music.ts): headphones on, eyes closed, rising and tapping its feet on the song's own
+       hits, swaying the other way each time. */
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let listening = false;
+    let sway = 1;
+    let hits = 0;
+    let lastHit = 0;
+    function groove(now: number) {
+      if (booting) return;
+      if (music.playing !== listening) {
+        listening = music.playing;
+        svg!.classList.toggle("phones", listening);
+        svg!.style.translate = "";
+        if (!listening) svg!.classList.remove("step", "step2");
+        if (!dragging) {
+          rest();
+          svg!.style.setProperty("--tilt", "0deg");
+          dock(true);
+        }
+        say(listening ? CFG.phrases.music : CFG.phrases.quiet, 1600);
+      }
+      if (!listening || dragging || calm.matches) return;
+      svg!.style.translate = `0 ${-Math.round(music.level * 4) * 0.5 * CELL()}px`;
+      if (music.level > 0.4 && now - lastHit > 320) {
+        lastHit = now;
+        sway = -sway;
+        svg!.classList.toggle("step", sway > 0);
+        svg!.classList.toggle("step2", sway < 0);
+        if (++hits % 3 === 0) puff(hits % 2 ? "\u266a" : "\u266b", 1, "var(--c-phones)");
+      }
+      if (mode === "listen") svg!.style.setProperty("--tilt", `${sway * 6}deg`);
     }
 
     /* ======================= WALK ======================= */
@@ -317,7 +230,7 @@ export function Pet() {
         g.setAttribute("x", String(OX + EYES[i][0] + ox));
         g.setAttribute("y", String(EYES[i][1] + oy));
       });
-      if (mode !== "drag") {
+      if (mode !== "drag" && mode !== "listen") {
         const t = lx / len;
         svg!.style.setProperty("--tilt", (t > 0.5 ? 4 : t < -0.5 ? -4 : 0) + "deg");
       }
@@ -384,7 +297,7 @@ export function Pet() {
       dock(true);
       setTimeout(() => {
         if (alive && mode === "happy") {
-          setMode("idle");
+          rest();
           dock(true);
         }
       }, 1250);
@@ -443,7 +356,7 @@ export function Pet() {
       const c = edge === "bottom" || edge === "top" ? px : py;
       frac = Math.max(0, Math.min(1, (c - CFG.margin) / range(edge)));
       save();
-      setMode("idle");
+      rest();
       svg!.style.setProperty("--tilt", "0deg");
       dock(true);
       pet!.addEventListener("transitionend", function land(ev) {
@@ -515,9 +428,10 @@ export function Pet() {
     cleanups.push(() => clearInterval(idleInt));
 
     let rafId = 0;
-    (function loop() {
+    (function loop(now = 0) {
       if (!alive) return;
       look();
+      groove(now);
       rafId = requestAnimationFrame(loop);
     })();
     cleanups.push(() => cancelAnimationFrame(rafId));
@@ -539,7 +453,7 @@ export function Pet() {
           e.key
         ];
         save();
-        setMode("idle");
+        rest();
         dock(true);
         e.preventDefault();
       }
@@ -601,6 +515,7 @@ export function Pet() {
       const greetT = setTimeout(() => say(CFG.phrases.greet, 2400), 800);
       cleanups.push(() => clearTimeout(greetT));
     }
+    pet.classList.add("placed");
 
     return () => {
       alive = false;
@@ -616,9 +531,9 @@ export function Pet() {
       aria-label="Pixel companion. Click to pet it, drag it to an edge, arrow keys to move it."
     >
       <div className="rot">
-        <svg id="petSvg" viewBox="0 0 21 21" aria-hidden="true" />
+        <svg id="petSvg" viewBox="0 0 21 21" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPRITE }} />
       </div>
-      <div className="bub" id="petBub" data-tail="down" />
+      <div className="bub" id="petBub" data-tail="down">loading</div>
     </div>
   );
 }

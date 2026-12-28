@@ -59,6 +59,17 @@ export default async function CaseStudyPage({ params }: Props) {
             <Image src={study.image} alt={`${study.name} product interface`} width={1600} height={1000} priority className="h-auto w-full" />
           </div>
 
+          {study.facts && (
+            <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-4 sm:gap-x-6">
+              {study.facts.map((fact) => (
+                <div key={fact.label} className="flex flex-col">
+                  <dt className="order-2 mt-1.5 text-[13px] leading-[1.45] text-[var(--v2-muted)]">{fact.label}</dt>
+                  <dd className="text-[24px] leading-none tracking-[-0.03em] tabular-nums text-[var(--v2-fg)]">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
           <CaseSection label="the problem"><p>{study.problem}</p></CaseSection>
           <CaseSection label="technical context">
             <ul className="flex flex-col">
@@ -73,6 +84,19 @@ export default async function CaseStudyPage({ params }: Props) {
               ))}
             </ol>
           </CaseSection>
+
+          {study.deepDives && (
+            <CaseSection label="the hard parts">
+              <div className="flex flex-col gap-9">
+                {study.deepDives.map((part) => (
+                  <div key={part.title}>
+                    <h3 className="text-[17px] tracking-[-0.01em] text-[var(--v2-fg)]">{part.title}</h3>
+                    <p className="mt-2">{part.text}</p>
+                  </div>
+                ))}
+              </div>
+            </CaseSection>
+          )}
 
           <div className="mt-20 grid gap-14 sm:grid-cols-2 sm:gap-8">
             <ListSection label="what shipped" items={study.shipped} />

@@ -13,7 +13,7 @@ Primary portfolio copy and metadata, grouped by where they appear in the site.
 - **Manifest name:** `Neeraj Sharma · full-stack engineer, AI products`
 - **Manifest description:** Full-stack engineer and technical lead building production AI and SaaS products.
 - **JSON-LD job title:** Full-Stack Engineer and Technical Lead · Virtual Xcellence · Chhattisgarh Swami Vivekanand Technical University · India (remote-friendly)
-- **Keywords:** Neeraj Sharma, Neeraj Kumar Sharma, senior full-stack engineer, technical lead, engineering lead, AI engineer, AI SaaS, software architecture, technical delivery, Next.js developer, TypeScript, RAG, Claude, OpenAI, Docsiv, Govgrant.ca, SpeedIQ, Habiv, Virtual Xcellence
+- **Keywords:** Neeraj Sharma, Neeraj Kumar Sharma, senior full-stack engineer, technical lead, engineering lead, AI engineer, AI SaaS, software architecture, technical delivery, Next.js developer, TypeScript, RAG, Claude, OpenAI, Docsiv, Govgrant.ca, SpeedIQ, Virtual Xcellence
 
 ---
 

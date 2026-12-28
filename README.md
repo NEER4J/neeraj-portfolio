@@ -5,7 +5,7 @@ The source for [itsneeraj.com](https://itsneeraj.com), positioning Neeraj as a f
 ## What the portfolio covers
 
 - Full-stack engineering and technical leadership
-- Engineering case studies for Docsiv, Govgrant.ca, Habiv, and SpeedIQ
+- Engineering case studies for Docsiv, Govgrant.ca, and SpeedIQ
 - Engineering capabilities, experience, and contact information
 - Downloadable full-stack engineering resume
 
