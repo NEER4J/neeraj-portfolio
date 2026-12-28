@@ -9,10 +9,13 @@ import { Pet } from "@/components/portfolio/pet";
 import { Loader } from "@/components/portfolio/loader";
 import { SideNav } from "@/components/portfolio/side-nav";
 import { getContributions } from "@/components/portfolio/github";
+import { JsonLd } from "@/components/json-ld";
 import {
   INTRO,
   LINKS,
+  SITE_URL,
   SONG,
+  UPDATED,
   EXPERIENCE,
   SERVICES,
   STACK,
@@ -30,6 +33,18 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@type": "ProfilePage",
+          "@id": `${SITE_URL}/#page`,
+          url: `${SITE_URL}/`,
+          name: "Neeraj Sharma",
+          inLanguage: "en",
+          dateModified: UPDATED,
+          isPartOf: { "@id": `${SITE_URL}/#site` },
+          mainEntity: { "@id": `${SITE_URL}/#neeraj` },
+        }}
+      />
       <Loader />
       <Pet />
       <SideNav />
@@ -39,7 +54,7 @@ export default async function HomePage() {
       <header className="v2-fade flex items-center justify-between">
         <a href="#hello" aria-label="Neeraj Sharma" className="inline-flex">
           <Image
-            src="/image copy.png"
+            src="/neeraj-sharma.png"
             alt="Neeraj Sharma"
             width={96}
             height={96}

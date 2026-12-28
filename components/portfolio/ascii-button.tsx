@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 import { AsciiPainter, clamp } from "./ascii";
 
-/** The wide bar at the foot of a work card. The card itself is the link, so this only looks like a button. Under the
- *  cursor (or a finger, or keyboard focus on the card) dithered characters flow out from where it came in, and part
- *  around the words. */
-export function AsciiButton({ label, arrow }: { label: string; arrow: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
+/** A link as a wide bar. Under the cursor (or a finger, or with keyboard focus) dithered characters flow out from where
+ *  it came in, and part around the words. An address outside this site opens in a new tab. */
+export function AsciiButton({ href, label, name, className = "" }: { href: string; label: string; name?: string; className?: string }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const outside = !href.startsWith("/");
 
   useEffect(() => {
     const bar = ref.current;
@@ -16,7 +16,6 @@ export function AsciiButton({ label, arrow }: { label: string; arrow: string }) 
     if (!bar || !canvas || !ctx) return;
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const card = bar.closest("a");
     const paint = new AsciiPainter(canvas, ctx, 6, 9);
     const at = { x: 0, y: 0 };
     let words: { x: number; y: number; w: number; h: number }[] = [];
@@ -98,7 +97,7 @@ export function AsciiButton({ label, arrow }: { label: string; arrow: string }) 
       if (still.matches && !raf) raf = requestAnimationFrame(frame);
     };
     const focus = () => {
-      if (card?.matches(":focus-visible")) start(bar.clientWidth / 2, bar.clientHeight / 2);
+      if (bar.matches(":focus-visible")) start(bar.clientWidth / 2, bar.clientHeight / 2);
     };
 
     bar.addEventListener("pointerenter", point);
@@ -106,8 +105,8 @@ export function AsciiButton({ label, arrow }: { label: string; arrow: string }) 
     bar.addEventListener("pointerdown", point);
     bar.addEventListener("pointerleave", stop);
     bar.addEventListener("pointercancel", stop);
-    card?.addEventListener("focus", focus);
-    card?.addEventListener("blur", stop);
+    bar.addEventListener("focus", focus);
+    bar.addEventListener("blur", stop);
     return () => {
       cancelAnimationFrame(raf);
       bar.removeEventListener("pointerenter", point);
@@ -115,13 +114,21 @@ export function AsciiButton({ label, arrow }: { label: string; arrow: string }) 
       bar.removeEventListener("pointerdown", point);
       bar.removeEventListener("pointerleave", stop);
       bar.removeEventListener("pointercancel", stop);
-      card?.removeEventListener("focus", focus);
-      card?.removeEventListener("blur", stop);
+      bar.removeEventListener("focus", focus);
+      bar.removeEventListener("blur", stop);
     };
   }, []);
 
   return (
-    <span ref={ref} className="ascii-button group/bar">
+    <a
+      ref={ref}
+      href={href}
+      target={outside ? "_blank" : undefined}
+      rel={outside ? "noreferrer" : undefined}
+      aria-label={name && `${label}: ${name}`}
+      draggable={false}
+      className={`ascii-button group/bar ${className}`}
+    >
       <canvas aria-hidden="true" />
       <span data-word className="relative">
         {label}
@@ -131,8 +138,8 @@ export function AsciiButton({ label, arrow }: { label: string; arrow: string }) 
         aria-hidden
         className="relative text-[18px] leading-none transition-transform duration-300 group-hover/bar:translate-x-1"
       >
-        {arrow}
+        {outside ? "↗" : "→"}
       </span>
-    </span>
+    </a>
   );
 }

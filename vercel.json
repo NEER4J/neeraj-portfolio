@@ -2,5 +2,12 @@
   "redirects": [
     { "source": "/work/habiv", "destination": "/", "permanent": true },
     { "source": "/work/habiv/", "destination": "/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "itsneeraj.vercel.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
   ]
 }

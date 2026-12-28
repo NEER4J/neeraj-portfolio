@@ -4,10 +4,10 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Neeraj Sharma · Full-Stack Engineer & Technical Lead",
+    name: "Neeraj Sharma · Founder, Product Builder & Full-Stack Engineer",
     short_name: "Neeraj Sharma",
     description:
-      "Full-stack engineer and technical lead building production AI and SaaS products.",
+      "Founder of Docsiv, product builder and full-stack engineer working on AI and SaaS products.",
     start_url: "/",
     display: "standalone",
     background_color: "#fafafa",

@@ -1,5 +1,8 @@
 // Engineering and technical-leadership content shared by the portfolio pages.
 
+/** The address the site is really served at: the one without www redirects here. Pages end in a slash (next.config.ts). */
+export const SITE_URL = "https://www.itsneeraj.com";
+
 export const LINKS = {
   linkedin: "https://linkedin.com/in/neer4j",
   github: "https://github.com/NEER4J",
@@ -42,6 +45,8 @@ export type CaseStudy = {
   image: string;
   metric: string;
   summary: string;
+  /** What search results and shared links show. */
+  seo: { title: string; description: string };
   /** Short facts under the picture. Only what the product shows publicly. */
   facts?: { value: string; label: string }[];
   problem: string;
@@ -68,6 +73,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     metric: "1,000+ users, live since October 2026",
     summary:
       "An AI workspace where agencies and freelancers pitch, propose, send, get signed, onboard clients and deliver the work. Seventeen editors, one AI that works inside all of them, and a branded portal for every client.",
+    seo: {
+      title: "Docsiv case study: an AI workspace for client work",
+      description:
+        "How I built Docsiv: seventeen browser editors, AI agents that operate them, live co-editing, e-signatures and client portals, with 1,000+ users.",
+    },
     facts: [
       { value: "1,000+", label: "users, internationally" },
       { value: "17", label: "editors, from proposals to PSD and DXF files" },
@@ -148,6 +158,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     metric: "2,000+ users and 700+ open programs",
     summary:
       "A Canadian funding platform that reads a business's profile once, then ranks every grant, tax credit and loan it may qualify for, with an expert a click away.",
+    seo: {
+      title: "Govgrant.ca case study: AI grant matching",
+      description:
+        "How I built Govgrant.ca: AI that matches Canadian businesses with 700+ grants, tax credits and loans, and a pipeline that keeps programs current.",
+    },
     facts: [
       { value: "700+", label: "verified programs open now" },
       { value: "310", label: "funders tracked, from federal to municipal" },
@@ -205,6 +220,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     metric: "100k+ messages delivered",
     summary:
       "One shared inbox for WhatsApp, Instagram, Facebook, website chat, email, SMS and calls, with a CRM, booking, campaigns and AI that answers and follows up.",
+    seo: {
+      title: "SpeedIQ case study: one inbox for every channel",
+      description:
+        "How I lead engineering on SpeedIQ: seven channels in one inbox, WhatsApp campaigns, AI replies and booking, with 100,000+ messages delivered.",
+    },
     facts: [
       { value: "7", label: "channels in one conversation thread" },
       { value: "100k+", label: "messages delivered" },
@@ -261,6 +281,8 @@ export type Work = {
   year: string;
   blurb: string;
   href?: string;
+  /** The product itself, when `href` is its case study. */
+  site?: string;
   metric?: string;
   image?: string;
 };
@@ -270,7 +292,8 @@ export const SELECTED_WORK: Work[] = [
     name: study.name,
     year: study.year,
     blurb: study.summary,
-    href: `/work/${study.slug}`,
+    href: `/work/${study.slug}/`,
+    site: study.url,
     metric: study.metric,
     image: study.image,
   })),
@@ -354,6 +377,8 @@ export const NOW: NowItem[] = [
   { text: "Based in Bangalore, powered by filter coffee" },
 ];
 export const NOW_UPDATED = "Updated December 2026";
+/** When the content last changed, for search engines: change it with the words, not with every deploy. */
+export const UPDATED = "2026-12-28";
 
 /** The player's one song. Its beat is in music.ts. The player shows only once `cleared` is true: the artists have said
  *  it may be here, and public/music (the file and its cover) has been added to the repository. */

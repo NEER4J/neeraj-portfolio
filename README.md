@@ -1,6 +1,6 @@
 # Neeraj Sharma Engineering Portfolio
 
-The source for [itsneeraj.com](https://itsneeraj.com), positioning Neeraj as a full-stack engineer and hands-on technical lead for AI and SaaS products.
+The source for [itsneeraj.com](https://www.itsneeraj.com), the portfolio of Neeraj Sharma, founder, product builder and full-stack engineer.
 
 ## What the portfolio covers
 

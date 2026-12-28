@@ -986,16 +986,18 @@ html.preload .v2-fade {
   height: 60px;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   overflow: hidden;
-  padding: 0 20px;
+  padding: 0 clamp(13px, 3.4vw, 20px);
   border: 1px solid var(--v2-line-strong);
-  font-size: 16px;
+  font-size: clamp(14px, 3.8vw, 16px);
+  white-space: nowrap;
   letter-spacing: -0.01em;
   color: var(--v2-fg);
   transition: border-color 0.25s ease;
 }
 .ascii-button:hover,
-a:focus-visible .ascii-button {
+.ascii-button:focus-visible {
   border-color: var(--v2-fg-soft);
 }
 .ascii-button canvas {

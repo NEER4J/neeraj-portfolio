@@ -120,33 +120,37 @@ function WorkCard({ work, priority }: { work: Work; priority?: boolean }) {
             {work.blurb}
           </p>
         </div>
-        {work.href && (
-          <span className="mt-auto block pt-5">
-            {work.href.startsWith("/work/") ? (
-              <AsciiButton label="Read case study" arrow="→" />
-            ) : (
-              <AsciiButton label="Visit site" arrow="↗" />
-            )}
-          </span>
-        )}
       </div>
     </>
   );
 
-  const cls =
-    "group flex h-full w-full flex-col transition-transform duration-300 ease-out will-change-transform hover:-translate-y-[3px]";
-
-  return work.href ? (
-    <a
-      href={work.href}
-      target={work.href.startsWith("/") ? undefined : "_blank"}
-      rel={work.href.startsWith("/") ? undefined : "noreferrer"}
-      className={cls}
-      draggable={false}
-    >
-      {inner}
-    </a>
-  ) : (
-    <div className={cls}>{inner}</div>
+  // The picture and words open the case study (or the site, without one); the buttons are links of their own.
+  return (
+    <div className="flex h-full w-full flex-col transition-transform duration-300 ease-out will-change-transform hover:-translate-y-[3px]">
+      {work.href ? (
+        <a
+          href={work.href}
+          target={work.href.startsWith("/") ? undefined : "_blank"}
+          rel={work.href.startsWith("/") ? undefined : "noreferrer"}
+          className="group flex flex-1 flex-col"
+          draggable={false}
+        >
+          {inner}
+        </a>
+      ) : (
+        <div className="flex flex-1 flex-col">{inner}</div>
+      )}
+      {work.href && (
+        <div className="mt-5 flex gap-2">
+          {work.site && <AsciiButton href={work.href} label="Read case study" name={work.name} className="min-w-0 flex-1" />}
+          <AsciiButton
+            href={work.site ?? work.href}
+            label={work.site ? "Live site" : "Visit live site"}
+            name={work.name}
+            className={work.site ? "shrink-0 sm:w-[150px]" : "min-w-0 flex-1"}
+          />
+        </div>
+      )}
+    </div>
   );
 }

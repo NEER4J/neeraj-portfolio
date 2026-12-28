@@ -18,15 +18,15 @@ Founder, product builder and full-stack engineer. For over five years, I've been
 
 ### [Docsiv](https://docsiv.com)
 
-Founder and Lead Engineer. An AI workspace where agencies and freelancers pitch, propose, send, get signed, onboard clients and deliver the work. Rebuilt from scratch, live since October 2026 and used by 1,000+ people internationally, with seventeen editors, an AI that operates them, 600+ templates, tracked links, e-signatures, branded client portals, 42 connected apps, an MCP server, live co-editing and credit billing. [Case study](https://itsneeraj.com/work/docsiv).
+Founder and Lead Engineer. An AI workspace where agencies and freelancers pitch, propose, send, get signed, onboard clients and deliver the work. Rebuilt from scratch, live since October 2026 and used by 1,000+ people internationally, with seventeen editors, an AI that operates them, 600+ templates, tracked links, e-signatures, branded client portals, 42 connected apps, an MCP server, live co-editing and credit billing. [Case study](https://www.itsneeraj.com/work/docsiv/).
 
 ### [Govgrant.ca](https://govgrant.ca)
 
-Lead Engineer. AI grant matching for Canadian businesses, serving 2,000+ users, with 700+ open programs from 310 funders collected and re-checked at the source, plus accounts, subscriptions, billing, and administration. [Case study](https://itsneeraj.com/work/govgrant).
+Lead Engineer. AI grant matching for Canadian businesses, serving 2,000+ users, with 700+ open programs from 310 funders collected and re-checked at the source, plus accounts, subscriptions, billing, and administration. [Case study](https://www.itsneeraj.com/work/govgrant/).
 
 ### [SpeedIQ](https://www.speediq.ai)
 
-Lead Engineer. One inbox for WhatsApp, Instagram, Facebook, website chat, email, SMS and calls, with a CRM, booking, campaigns, workflows and AI replies. The platform has delivered 100,000+ messages. [Case study](https://itsneeraj.com/work/speediq).
+Lead Engineer. One inbox for WhatsApp, Instagram, Facebook, website chat, email, SMS and calls, with a CRM, booking, campaigns, workflows and AI replies. The platform has delivered 100,000+ messages. [Case study](https://www.itsneeraj.com/work/speediq/).
 
 ### [Apstic](https://www.apstic.com)
 
@@ -53,7 +53,7 @@ B.Tech in Computer Science, Chhattisgarh Swami Vivekanand Technical University, 
 
 Open to senior engineering and hands-on technical leadership roles across AI and SaaS. Based in India and open to remote work.
 
-- Website: https://itsneeraj.com
+- Website: https://www.itsneeraj.com
 - Email: ittsneeraj@gmail.com
 - LinkedIn: https://linkedin.com/in/neer4j
 - GitHub: https://github.com/NEER4J

@@ -3,7 +3,8 @@ import { Geist, Geist_Mono, Instrument_Sans, Instrument_Serif, Press_Start_2P } 
 import "./globals.css";
 import { CursorTrail } from "@/components/portfolio/cursor-trail";
 import { ThemeScript } from "@/components/theme-script";
-import { CASE_STUDIES, CONTACT } from "@/components/portfolio/data";
+import { JsonLd } from "@/components/json-ld";
+import { CONTACT, LINKS, SITE_URL } from "@/components/portfolio/data";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -28,12 +29,11 @@ const pressStart = Press_Start_2P({
   subsets: ["latin"],
 });
 
-const SITE_URL = "https://itsneeraj.com";
 const SITE_NAME = "Neeraj Sharma";
-const TITLE_DEFAULT = "Neeraj Sharma · Full-Stack Engineer & Technical Lead";
+const TITLE_DEFAULT = "Neeraj Sharma · Founder, Product Builder & Full-Stack Engineer";
 const TITLE_TEMPLATE = "%s · Neeraj Sharma";
 const DESCRIPTION =
-  "Full-stack engineer and technical lead with 5+ years building AI and SaaS products. Founder and lead engineer at Docsiv; lead engineer for Govgrant.ca and SpeedIQ.";
+  "Founder of Docsiv, product builder and full-stack engineer in Bangalore. Five years of building AI and SaaS products, including Govgrant.ca and SpeedIQ.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -47,27 +47,6 @@ export const metadata: Metadata = {
   creator: "Neeraj Kumar Sharma",
   publisher: "Neeraj Kumar Sharma",
   category: "technology",
-  keywords: [
-    "Neeraj Sharma",
-    "Neeraj Kumar Sharma",
-    "Senior Full-Stack Engineer",
-    "Technical Lead",
-    "Engineering Lead",
-    "AI SaaS engineer",
-    "software architecture",
-    "technical delivery",
-    "full-stack engineer",
-    "AI SaaS",
-    "Next.js developer",
-    "TypeScript",
-    "RAG",
-    "Claude",
-    "OpenAI",
-    "Docsiv",
-    "Govgrant.ca",
-    "SpeedIQ",
-    "Virtual Xcellence",
-  ],
   alternates: {
     canonical: "/",
   },
@@ -76,7 +55,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: TITLE_DEFAULT,
     description: DESCRIPTION,
-    url: SITE_URL,
+    url: "/",
     locale: "en_US",
     firstName: "Neeraj",
     lastName: "Sharma",
@@ -119,94 +98,47 @@ export const viewport: Viewport = {
   ],
 };
 
-function PersonJsonLd() {
-  const sameAs = [
-    ...CONTACT.filter((item) => !item.href.startsWith("mailto:")).map((item) => item.href),
-    "https://docsiv.com",
-    "https://govgrant.ca",
-    "https://apstic.com",
-  ];
-
-  const knowsAbout = [
-    "Artificial Intelligence",
-    "Retrieval-Augmented Generation",
+const PERSON = {
+  "@type": "Person",
+  "@id": `${SITE_URL}/#neeraj`,
+  name: "Neeraj Sharma",
+  alternateName: "Neeraj Kumar Sharma",
+  url: `${SITE_URL}/`,
+  image: `${SITE_URL}/neeraj-sharma.png`,
+  jobTitle: "Founder and Full-Stack Engineer",
+  description: DESCRIPTION,
+  email: "mailto:ittsneeraj@gmail.com",
+  worksFor: [
+    { "@type": "Organization", name: "Docsiv", url: LINKS.docsiv },
+    { "@type": "Organization", name: "Virtual Xcellence" },
+  ],
+  sameAs: CONTACT.filter((item) => item.href.startsWith("https://")).map((item) => item.href),
+  knowsAbout: [
+    "SaaS architecture",
+    "AI agents",
+    "Retrieval-augmented generation",
+    "Model Context Protocol",
+    "WebAssembly",
+    "Real-time collaboration",
     "Next.js",
-    "React",
     "TypeScript",
-    "Node.js",
     "PostgreSQL",
-    "Supabase",
-    "OpenAI",
-    "Anthropic Claude",
-    "Multi-tenant SaaS",
-    "Software Architecture",
-    "Technical Leadership",
-    "RAG Systems",
-    "Full-Stack Engineering",
-  ];
+    "Product design",
+    "Technical leadership",
+  ],
+  knowsLanguage: ["English", "Hindi"],
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Chhattisgarh Swami Vivekanand Technical University" },
+  address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressCountry: "IN" },
+};
 
-  const works = CASE_STUDIES.map((p) => ({
-    "@type": "CreativeWork",
-    name: p.name,
-    url: p.url,
-    description: p.summary,
-  }));
-
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Neeraj Kumar Sharma",
-    alternateName: "Neeraj Sharma",
-    url: SITE_URL,
-    image: `${SITE_URL}/image%20copy.png`,
-    jobTitle: "Full-Stack Engineer and Technical Lead",
-    worksFor: {
-      "@type": "Organization",
-      name: "Virtual Xcellence",
-    },
-    description: DESCRIPTION,
-    email: "mailto:ittsneeraj@gmail.com",
-    sameAs,
-    knowsAbout,
-    knowsLanguage: ["English", "Hindi"],
-    alumniOf: {
-      "@type": "CollegeOrUniversity",
-      name: "Chhattisgarh Swami Vivekanand Technical University",
-    },
-    nationality: { "@type": "Country", name: "India" },
-    workLocation: { "@type": "Place", name: "India (remote-friendly)" },
-    subjectOf: works,
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
-
-function WebsiteJsonLd() {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE_NAME,
-    url: SITE_URL,
-    inLanguage: "en",
-    author: {
-      "@type": "Person",
-      name: "Neeraj Kumar Sharma",
-      url: SITE_URL,
-    },
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}
+const SITE = {
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#site`,
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  inLanguage: "en",
+  publisher: { "@id": PERSON["@id"] },
+};
 
 export default function RootLayout({
   children,
@@ -221,8 +153,7 @@ export default function RootLayout({
     >
       <head>
         <ThemeScript />
-        <PersonJsonLd />
-        <WebsiteJsonLd />
+        <JsonLd data={{ "@graph": [PERSON, SITE] }} />
       </head>
       <body className="v2-scope min-h-dvh">
         <CursorTrail />

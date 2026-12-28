@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CASE_STUDIES, LINKS } from "@/components/portfolio/data";
+import { CASE_STUDIES, LINKS, SITE_URL, UPDATED } from "@/components/portfolio/data";
+import { JsonLd } from "@/components/json-ld";
+import { AsciiButton } from "@/components/portfolio/ascii-button";
 import { ThemeToggle } from "@/components/portfolio/theme-toggle";
 import { Loader } from "@/components/portfolio/loader";
 import { Pet } from "@/components/portfolio/pet";
@@ -17,10 +19,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const study = CASE_STUDIES.find((item) => item.slug === slug);
   if (!study) return {};
+  const { title, description } = study.seo;
+  const url = `/work/${study.slug}/`;
+  const image = { url: `/og/${study.slug}.jpg`, width: 1200, height: 630, alt: `${study.name}, as it looks today` };
   return {
-    title: `${study.name} Engineering Case Study`,
-    description: `${study.summary} Read the engineering context, technical decisions, delivery scope, and outcomes.`,
-    alternates: { canonical: `/work/${study.slug}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "article", siteName: "Neeraj Sharma", title, description, url, images: [image], authors: [`${SITE_URL}/`] },
+    twitter: { card: "summary_large_image", title, description, images: [image], creator: "@NEER4J__", site: "@NEER4J__" },
   };
 }
 
@@ -31,13 +38,39 @@ export default async function CaseStudyPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@graph": [
+            {
+              "@type": "Article",
+              headline: study.seo.title,
+              description: study.seo.description,
+              image: `${SITE_URL}/og/${study.slug}.jpg`,
+              url: `${SITE_URL}/work/${study.slug}/`,
+              mainEntityOfPage: `${SITE_URL}/work/${study.slug}/`,
+              dateModified: UPDATED,
+              inLanguage: "en",
+              author: { "@id": `${SITE_URL}/#neeraj` },
+              publisher: { "@id": `${SITE_URL}/#neeraj` },
+              about: { "@type": "WebApplication", name: study.name, url: study.url },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Neeraj Sharma", item: `${SITE_URL}/` },
+                { "@type": "ListItem", position: 2, name: study.name, item: `${SITE_URL}/work/${study.slug}/` },
+              ],
+            },
+          ],
+        }}
+      />
       <Loader />
       <Pet />
       <main className="mx-auto w-full max-w-[620px] px-6 pb-28 pt-14 sm:pt-20">
         <header className="v2-fade flex items-center justify-between">
           <Link href="/#work" aria-label="Back to selected work" className="inline-flex">
             <Image
-              src="/image copy.png"
+              src="/neeraj-sharma.png"
               alt="Neeraj Sharma"
               width={96}
               height={96}
@@ -54,6 +87,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <p className="mt-2 text-[13px] text-[var(--v2-muted)]">{study.label} · {study.year}</p>
           <p className="mt-6 text-[17px] leading-[1.72] text-[var(--v2-fg-soft)]">{study.summary}</p>
           <p className="mt-4 font-[family-name:var(--v2-mono)] text-[12px] uppercase tracking-[0.08em] text-[var(--gh3)]">{study.metric}</p>
+          <AsciiButton href={study.url} label="Visit live site" name={study.name} className="mt-8 w-full sm:w-[260px]" />
 
           <div className="v2-backdrop mt-10 flex items-center justify-center overflow-hidden px-5 py-8 sm:px-8 sm:py-12">
             <Image src={study.image} alt={`${study.name} product interface`} width={1600} height={1000} priority className="h-auto w-full" />
@@ -114,6 +148,22 @@ export default async function CaseStudyPage({ params }: Props) {
           <CaseSection label="engineering strengths demonstrated">
             <ul className="flex flex-col">
               {study.demonstrates.map((item) => <li key={item} className="border-t border-[var(--v2-line)] py-3 text-[15px] text-[var(--v2-fg-soft)] first:border-t-0 first:pt-0">{item}</li>)}
+            </ul>
+          </CaseSection>
+
+          <CaseSection label="more work">
+            <ul className="flex flex-col">
+              {CASE_STUDIES.filter((other) => other.slug !== study.slug).map((other) => (
+                <li key={other.slug} className="border-t border-[var(--v2-line)] py-3 first:border-t-0 first:pt-0">
+                  <a href={`/work/${other.slug}/`} className="group flex items-baseline justify-between gap-4 text-[15px] text-[var(--v2-fg)]">
+                    <span>
+                      <span className="v2-link">{other.name}</span>{" "}
+                      <span className="text-[13px] text-[var(--v2-muted)]">{other.metric}</span>
+                    </span>
+                    <span aria-hidden className="text-[var(--v2-muted)] transition-transform group-hover:translate-x-0.5">→</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </CaseSection>
 

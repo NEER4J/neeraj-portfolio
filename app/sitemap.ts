@@ -1,30 +1,15 @@
 import type { MetadataRoute } from "next";
-import { CASE_STUDIES } from "@/components/portfolio/data";
+import { CASE_STUDIES, SITE_URL, UPDATED } from "@/components/portfolio/data";
 
 export const dynamic = "force-static";
 
-const SITE_URL = "https://itsneeraj.com";
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
   return [
-    {
-      url: SITE_URL,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/about-me.md`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
+    { url: `${SITE_URL}/`, lastModified: UPDATED, images: [`${SITE_URL}/neeraj-sharma.png`] },
     ...CASE_STUDIES.map((study) => ({
-      url: `${SITE_URL}/work/${study.slug}`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
+      url: `${SITE_URL}/work/${study.slug}/`,
+      lastModified: UPDATED,
+      images: [`${SITE_URL}${study.image}`],
     })),
   ];
 }
